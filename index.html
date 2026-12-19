@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010">
+<meta name="description" content="Kairo — a calm, verified library for third-party media modules and source catalogues.">
+<title>Kairo — Module Library</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#171717;--panel2:#1d1d1d;--line:#2b2b2b;--text:#f4f2ee;--muted:#9b9994;--soft:#c9c6bf;--accent:#d6c3a1;--green:#9bc9a8;--red:#e19a9a;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em}
+button,input{font:inherit}button{cursor:pointer}.shell{min-height:100vh}.topbar{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,72px);position:sticky;top:0;background:rgba(16,16,16,.9);backdrop-filter:blur(18px);z-index:10}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--text);font-weight:750;font-size:20px;letter-spacing:-.06em}.mark{width:27px;height:27px;border:1px solid #777;border-radius:9px;display:grid;place-items:center;font-size:13px;color:var(--accent);font-weight:800}.topmeta{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:52px;padding:42px clamp(18px,5vw,72px) 80px}.sidebar{position:sticky;top:112px;align-self:start}.side-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#777;margin:0 0 13px 10px}.nav{display:grid;gap:5px;margin-bottom:32px}.nav button{border:0;background:transparent;color:var(--muted);padding:11px 12px;border-radius:11px;text-align:left;display:flex;align-items:center;gap:11px}.nav button.active,.nav button:hover{background:#202020;color:var(--text)}.nav .count{margin-left:auto;font-size:11px;color:#85827d}.side-note{border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--muted);font-size:12px}.side-note strong{display:block;color:var(--soft);font-size:13px;margin-bottom:5px}
+main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.18em;font-weight:700}.hero{padding:10px 0 34px;border-bottom:1px solid var(--line);margin-bottom:30px}.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.075em;font-weight:650;margin:16px 0 14px;max-width:760px}.hero h1 span{color:#85817a}.hero p{color:var(--muted);max-width:590px;margin:0;font-size:15px}.source-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:28px 0}.field-label{display:block;color:var(--soft);font-size:12px;margin-bottom:8px}.input-wrap{display:flex;gap:9px}.input-wrap input,.search input{width:100%;background:#101010;border:1px solid #343434;border-radius:10px;padding:12px 13px;color:var(--text);outline:none;min-width:0}.input-wrap input:focus,.search input:focus{border-color:#8b806d}.primary,.secondary,.ghost{border-radius:10px;padding:11px 15px;border:1px solid transparent;font-weight:650;white-space:nowrap}.primary{background:var(--accent);color:#171512}.primary:hover{background:#e5d5b9}.secondary{background:#252525;color:var(--text);border-color:#393939}.secondary:hover,.ghost:hover{background:#2b2b2b}.ghost{background:transparent;color:var(--muted);border-color:var(--line)}.source-status{font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}.source-status.good{color:var(--green)}.source-status.bad{color:var(--red)}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:34px 0 17px}.section-head h2{font-size:22px;letter-spacing:-.045em;margin:0;font-weight:650}.section-head p{color:var(--muted);font-size:12px;margin:4px 0 0}.tools{display:flex;gap:10px;align-items:center;margin-bottom:18px}.search{flex:1;max-width:420px;position:relative}.search input{padding-left:38px}.search:before{content:"⌕";position:absolute;left:13px;top:7px;color:#85827d;font-size:22px}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:transparent;color:var(--muted);padding:7px 11px;border-radius:999px;font-size:12px}.filter.active,.filter:hover{background:#282828;color:var(--text);border-color:#414141}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.module{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0;transition:transform .18s,border-color .18s}.module:hover{transform:translateY(-2px);border-color:#4a463e}.module-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.module-icon{width:43px;height:43px;border-radius:13px;background:#242424;display:grid;place-items:center;overflow:hidden;color:var(--accent);font-weight:750;font-size:15px}.module-icon img{width:100%;height:100%;object-fit:cover}.tag{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#b9b2a5;border:1px solid #39352f;border-radius:999px;padding:5px 8px}.module h3{font-size:17px;letter-spacing:-.035em;margin:0 0 4px;font-weight:650}.module .sub{color:var(--muted);font-size:12px;min-height:36px}.meta{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0 15px}.meta span{background:#222;color:#b9b6af;padding:4px 7px;border-radius:6px;font-size:10px}.module-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;gap:8px}.version{color:#85827d;font-size:11px}.module-foot button{padding:7px 10px;font-size:11px}.empty{border:1px dashed #393939;border-radius:16px;padding:42px 20px;text-align:center;color:var(--muted);grid-column:1/-1}.empty strong{display:block;color:var(--soft);font-size:16px;margin-bottom:5px}.detail{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:#aaa69e;font-size:11px;display:none}.module.expanded .detail{display:block}.detail p{margin:0 0 7px}.repo-line{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}.notice{margin-top:28px;padding:15px 17px;border-left:2px solid #8d8069;background:#191816;color:#aaa69e;font-size:12px}.notice strong{color:#ded6c8}.hidden{display:none!important}.footer{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;display:flex;justify-content:space-between;gap:15px;color:#77736d;font-size:11px}.footer a{color:#aaa69e;text-decoration:none}.footer a:hover{color:white}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{gap:28px;grid-template-columns:180px minmax(0,1fr)}}
+@media(max-width:720px){.topbar{height:62px}.topmeta{display:none}.layout{display:block;padding-top:25px}.sidebar{position:static;margin-bottom:25px}.side-label,.side-note{display:none}.nav{display:flex;overflow:auto;margin:0}.nav button{white-space:nowrap;padding:9px 12px}.source-panel{grid-template-columns:1fr}.input-wrap{flex-direction:column}.input-wrap button{width:100%}.section-head{align-items:start;flex-direction:column}.tools{align-items:stretch;flex-direction:column}.search{max-width:none}.grid{grid-template-columns:1fr}.hero h1{font-size:46px}.footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar"><a class="brand" href="#"><span class="mark">K</span> kairo</a><div class="topmeta">A considered home for your modules</div></header>
+<div class="layout">
+<aside class="sidebar">
+<p class="side-label">Workspace</p>
+<nav class="nav">
+<button class="active" data-view="discover"><span>⌘</span> Discover</button>
+<button data-view="library"><span>▤</span> My library <span class="count" id="savedCount">0</span></button>
+<button data-view="about"><span>ⓘ</span> About Kairo</button>
+</nav>
+<div class="side-note"><strong>One library, many sources.</strong>Bring compatible module catalogues into one calm, searchable workspace.</div>
+</aside>
+<main>
+<section class="hero" id="hero">
+<div class="eyebrow">Module directory · 01</div>
+<h1>Your sources,<br><span>beautifully organized.</span></h1>
+<p>Kairo brings third-party module catalogues into one place. Browse source metadata, check repository trust, and keep the modules you want close at hand.</p>
+</section>
+<section class="source-panel" id="sourcePanel">
+<div><label class="field-label" for="repoUrl">Repository address</label><div class="input-wrap"><input id="repoUrl" value="https://github.com/kas021/Synthetiq-Modules" spellcheck="false" autocomplete="off"><button class="primary" id="loadRepo">Import repository ↗</button></div><div class="source-status" id="sourceStatus">Ready to connect to the Synthetiq Modules catalogue.</div></div>
+<div class="repo-line"><span class="dot"></span><span id="repoTrust">Source not checked</span></div>
+</section>
+<div id="discoverView">
+<div class="section-head"><div><h2>Explore modules</h2><p id="moduleSummary">Connect a repository to load its catalogue.</p></div><button class="ghost" id="refreshRepo">↻ Refresh</button></div>
+<div class="tools"><div class="search"><input id="searchInput" placeholder="Search modules, languages, categories…" autocomplete="off"></div><div class="filters" id="filters"></div></div>
+<div class="grid" id="moduleGrid"><div class="empty"><strong>Your module library starts here.</strong>Import a repository to see its available modules.</div></div>
+</div>
+<div id="libraryView" class="hidden">
+<div class="section-head"><div><h2>My library</h2><p>Modules you've saved in this browser.</p></div></div>
+<div class="grid" id="libraryGrid"></div>
+</div>
+<div id="aboutView" class="hidden">
+<div class="section-head"><div><h2>About Kairo</h2><p>A small, transparent layer between you and your module sources.</p></div></div>
+<div class="module" style="max-width:760px"><h3>What Kairo does</h3><p class="sub" style="min-height:0">Kairo reads a repository's signed metadata catalogue, verifies it against a pinned public key, and lets you save module entries to a local library. It does not run downloaded module code inside your browser.</p><div class="notice"><strong>Compatibility note.</strong> The Synthetiq repository publishes binary packages intended for Synthetiq Player. A browser website cannot execute those Player packages as web modules. Kairo currently imports and organizes their verified catalogue metadata; it is not a replacement runtime for Synthetiq Player.</div><p class="sub" style="margin-top:16px">Only repositories signed by Kairo's pinned publisher key are marked verified. A matching repository name or self-declared public key is not enough.</p></div>
+</div>
+<div class="notice" id="trustNotice"><strong>Trust, not guesswork.</strong> Kairo checks the repository signature and each module's signed metadata before marking a catalogue verified. Saving a module stores its catalogue entry locally; it does not install or execute a binary package.</div>
+<footer class="footer"><span>© 2026 Kairo · Independent module catalogue interface</span><a href="https://github.com/kas021/Synthetiq-Modules" target="_blank" rel="noopener noreferrer">Source repository ↗</a></footer>
+</main>
+</div>
+</div>
+<script>
+(() => {
+  const SOURCE_DEFAULT = 'https://github.com/kas021/Synthetiq-Modules';
+  const PINNED_KEY = {"kty":"EC","crv":"P-256","x":"2PfoNJ1JBBN_SiysTf8t3w2tcJy3WXqkrpAuN8HVucA","y":"-AI5LjTt8RR7WVzmB5Stg_usa_DAefxeZaxNN51jit0"};
+  const STORAGE_KEY = 'kairo.savedModules.v1';
+  const $ = (id) => document.getElementById(id);
+  let repository = null;
+  let verified = false;
+  let activeCategory = 'All';
+  let activeView = 'discover';
+  let lastRepoUrl = SOURCE_DEFAULT;
+  let modules = [];
+  let saved = readSaved();
+
+  function readSaved(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{return []}}
+  function writeSaved(){localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));$('savedCount').textContent=saved.length}
+  function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function bytesFromBase64(value){const raw=atob(value);return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+  function utf8(value){return new TextEncoder().encode(value)}
+  async function getPinnedCryptoKey(){return crypto.subtle.importKey('jwk',PINNED_KEY,{name:'ECDSA',namedCurve:'P-256'},false,['verify'])}
+  async function verifySignature(key,signature,message){try{return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,bytesFromBase64(signature),utf8(message))}catch{return false}}
+  function moduleMessage(m,index){
+    return [m.moduleId,m.version,m.moduleFamilyId??'',m.moduleIdentity??'',m.moduleIdentityNumber==null?'':String(m.moduleIdentityNumber),m.contentType,index.bundle.minAppVersion,String(index.publishedAtMs),m.packagePath,m.sha256].join('\n');
+  }
+  async function verifyRepository(index){
+    if(!index||index.schemaVersion!==1||!Array.isArray(index.modules)||!index.bundle||!index.signature)throw new Error('This is not a supported signed module repository.');
+    const key=await getPinnedCryptoKey();
+    const keyMatches=JSON.stringify(index.publicKeyJwk)===JSON.stringify(PINNED_KEY);
+    if(!keyMatches)throw new Error('Publisher key does not match Kairo’s pinned key.');
+    const indexMessage=[String(index.schemaVersion),index.repositoryId,index.name,String(index.enabled),String(index.publishedAtMs),index.bundle.signature,...index.modules.map(m=>m.signature)].join('\n');
+    const indexOK=await verifySignature(key,index.signature,indexMessage);
+    if(!indexOK)throw new Error('Repository signature could not be verified.');
+    const checks=await Promise.all(index.modules.map(m=>verifySignature(key,m.signature,moduleMessage(m,index))));
+    if(checks.some(ok=>!ok))throw new Error('At least one module signature is invalid. Nothing was imported.');
+    return true;
+  }
+  function githubRawUrl(value){
+    const input=value.trim();
+    const github=input.match(/^https?:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/);
+    if(github)return 'https://raw.githubusercontent.com/'+github[1]+'/'+github[2]+'/main/repository.json';
+    const raw=input.match(/^https:\/\/raw\.githubusercontent\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/repository\.json$/);
+    if(raw)return input;
+    throw new Error('Paste a GitHub repository URL or a raw repository.json URL.');
+  }
+  async function loadRepository(){
+    const status=$('sourceStatus');const trust=$('repoTrust');
+    status.className='source-status';status.textContent='Connecting and checking signed metadata…';
+    trust.textContent='Checking publisher signature';$('loadRepo').disabled=true;
+    try{
+      const rawUrl=githubRawUrl($('repoUrl').value);
+      const response=await fetch(rawUrl,{cache:'no-store',credentials:'omit'});
+      if(!response.ok)throw new Error('Repository catalogue could not be loaded ('+response.status+').');
+      const index=await response.json();
+      await verifyRepository(index);
+      repository=index;modules=index.modules;verified=true;lastRepoUrl=$('repoUrl').value.trim();
+      const animeCount=modules.filter(m=>(m.presentation?.category||'').toLowerCase()==='anime').length;
+      status.className='source-status good';status.textContent='Verified successfully · '+modules.length+' signed modules found.';
+      trust.textContent='Verified publisher · signature valid';
+      $('moduleSummary').textContent=modules.length+' verified modules · '+animeCount+' anime modules · '+index.name;
+      renderFilters();renderModules();renderLibrary();
+    }catch(error){
+      repository=null;modules=[];verified=false;
+      status.className='source-status bad';status.textContent=error.message||'Could not verify this repository.';
+      trust.textContent='Unverified source';$('moduleSummary').textContent='No verified catalogue is currently loaded.';
+      renderFilters();renderModules();renderLibrary();
+    }finally{$('loadRepo').disabled=false}
+  }
+  function renderFilters(){
+    const categories=['All',...new Set(modules.map(m=>m.presentation?.category||m.contentType||'Other'))].sort((a,b)=>a==='All'?-1:a.localeCompare(b));
+    if(!categories.includes(activeCategory))activeCategory='All';
+    $('filters').innerHTML=categories.map(c=>'<button class="filter '+(c===activeCategory?'active':'')+'" data-category="'+escapeHtml(c)+'">'+escapeHtml(c)+'</button>').join('');
+  }
+  function moduleCard(m,libraryMode=false){
+    const id=escapeHtml(m.moduleId);const name=escapeHtml(m.name||m.moduleId);const category=escapeHtml(m.presentation?.category||m.contentType||'Module');
+    const language=escapeHtml(m.presentation?.language||'Language not specified');const purpose=escapeHtml(m.presentation?.purpose||'Third-party module');
+    const version=escapeHtml(m.version||'Unknown');const changelog=Array.isArray(m.changelog)?m.changelog.slice(0,2):[];
+    const icon=m.presentation?.iconUrl&&m.presentation.iconUrl.startsWith('https://raw.githubusercontent.com/kas021/Synthetiq-Modules/')?'<img src="'+escapeHtml(m.presentation.iconUrl)+'" alt="" loading="lazy">':escapeHtml((m.name||m.moduleId||'K').slice(0,1).toUpperCase());
+    const isSaved=saved.some(x=>x.moduleId===m.moduleId);
+    const action=libraryMode?'Remove':'Save to library';
+    return '<article class="module" data-id="'+id+'"><div class="module-top"><div class="module-icon">'+icon+'</div><span class="tag">'+category+'</span></div><h3>'+name+'</h3><div class="sub">'+purpose+'</div><div class="meta"><span>'+language+'</span><span>'+escapeHtml(m.contentType||'module')+'</span></div><div class="module-foot"><span class="version">v'+version+'</span><button class="'+(libraryMode?'ghost':'secondary')+'" data-action="'+(libraryMode?'remove':'save')+'" data-id="'+id+'">'+(libraryMode?'Remove':isSaved?'Saved ✓':action)+'</button></div><div class="detail">'+changelog.map(x=>'<p>'+escapeHtml(x)+'</p>').join('')+'<p>Signed SHA-256: '+escapeHtml((m.sha256||'Not provided').slice(0,18))+'…</p></div></article>';
+  }
+  function renderModules(){
+    const query=$('searchInput').value.trim().toLowerCase();
+    const filtered=modules.filter(m=>{
+      const category=m.presentation?.category||m.contentType||'Other';
+      const hay=[m.name,m.moduleId,category,m.presentation?.language,m.presentation?.purpose,m.version].join(' ').toLowerCase();
+      return (activeCategory==='All'||category===activeCategory)&&hay.includes(query);
+    });
+    $('moduleGrid').innerHTML=filtered.length?filtered.map(m=>moduleCard(m)).join(''):'<div class="empty"><strong>No modules found.</strong>Try another search or category.</div>';
+  }
+  function renderLibrary(){
+    $('savedCount').textContent=saved.length;
+    const list=saved;
+    $('libraryGrid').innerHTML=list.length?list.map(m=>moduleCard(m,true)).join(''):'<div class="empty"><strong>Your library is still empty.</strong>Save a module from Discover and it will appear here.</div>';
+  }
+  function setView(view){
+    activeView=view;
+    ['discover','library','about'].forEach(v=>$(v+'View').classList.toggle('hidden',v!==view));
+    document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+    $('hero').classList.toggle('hidden',view!=='discover');
+    $('sourcePanel').classList.toggle('hidden',view!=='discover');
+    $('trustNotice').classList.toggle('hidden',view==='about');
+  }
+  document.addEventListener('click',event=>{
+    const nav=event.target.closest('[data-view]');
+    if(nav){setView(nav.dataset.view);return}
+    const filter=event.target.closest('[data-category]');
+    if(filter){activeCategory=filter.dataset.category;renderFilters();renderModules();return}
+    const action=event.target.closest('[data-action]');
+    if(action){
+      const id=action.dataset.id;
+      if(action.dataset.action==='save'){
+        const module=modules.find(m=>m.moduleId===id);
+        if(module&&verified&&!saved.some(x=>x.moduleId===id)){saved.push({...module,source:repository.name,sourceUrl:lastRepoUrl});writeSaved();renderModules();renderLibrary()}
+      }else{saved=saved.filter(m=>m.moduleId!==id);writeSaved();renderLibrary();renderModules()}
+      return;
+    }
+    const card=event.target.closest('.module');
+    if(card&&!event.target.closest('button'))card.classList.toggle('expanded');
+  });
+  $('loadRepo').addEventListener('click',loadRepository);
+  $('refreshRepo').addEventListener('click',loadRepository);
+  $('repoUrl').addEventListener('keydown',e=>{if(e.key==='Enter')loadRepository()});
+  $('searchInput').addEventListener('input',renderModules);
+  writeSaved();loadRepository();
+})();
+</script>
+</body>
+</html>
