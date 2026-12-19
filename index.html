@@ -86,7 +86,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
   async function verifyRepository(index){
     if(!index||index.schemaVersion!==1||!Array.isArray(index.modules)||!index.bundle||!index.signature)throw new Error('This is not a supported signed module repository.');
     const key=await getPinnedCryptoKey();
-    const keyMatches=JSON.stringify(index.publicKeyJwk)===JSON.stringify(PINNED_KEY);
+    const keyMatches=index.publicKeyJwk?.kty===PINNED_KEY.kty&&index.publicKeyJwk?.crv===PINNED_KEY.crv&&index.publicKeyJwk?.x===PINNED_KEY.x&&index.publicKeyJwk?.y===PINNED_KEY.y;
     if(!keyMatches)throw new Error('Publisher key does not match Kairo’s pinned key.');
     const indexMessage=[String(index.schemaVersion),index.repositoryId,index.name,String(index.enabled),String(index.publishedAtMs),index.bundle.signature,...index.modules.map(m=>m.signature)].join('\n');
     const indexOK=await verifySignature(key,index.signature,indexMessage);
