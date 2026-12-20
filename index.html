@@ -92,7 +92,9 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
   let verified = false;
   let activeCategory = 'All';
   let activeView = 'discover';
-  let lastRepoUrl = SOURCE_DEFAULT;
+  const SOURCE_KEY='kairo.lastRepositoryUrl.v1';
+  let lastRepoUrl = (()=>{try{return localStorage.getItem(SOURCE_KEY)||SOURCE_DEFAULT}catch{return SOURCE_DEFAULT}})();
+  $('repoUrl').value=lastRepoUrl;
   let modules = [];
   let saved = readSaved();
   const WATCH_KEY='kairo.animeWatchlist.v1';
@@ -140,7 +142,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
     let branch='main';
     if(parts[2]==='tree'&&parts[3])branch=parts[3];
     if(parts[2]==='blob'&&parts[3]&&parts.slice(4).join('/')==='repository.json')branch=parts[3];
-    return 'https://raw.githubusercontent.com/'+owner+'/'+repo+'/'+encodeURIComponent(branch)+'/repository.json';
+    return 'https://raw.githubusercontent.com/'+owner+'/'+repo+'/'+branch.split('/').map(encodeURIComponent).join('/')+'/repository.json';
   }
   async function loadRepository(){
     const status=$('sourceStatus');const trust=$('repoTrust');
@@ -152,7 +154,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
       if(!response.ok)throw new Error('Repository catalogue could not be loaded ('+response.status+').');
       const index=await response.json();
       await verifyRepository(index);
-      repository=index;modules=index.modules;verified=true;lastRepoUrl=$('repoUrl').value.trim();
+      repository=index;modules=index.modules;verified=true;lastRepoUrl=$('repoUrl').value.trim();try{localStorage.setItem(SOURCE_KEY,lastRepoUrl)}catch{}
       const animeCount=modules.filter(m=>(m.presentation?.category||'').toLowerCase()==='anime').length;
       status.className='source-status good';status.textContent='Verified successfully · '+modules.length+' signed modules found.';
       trust.textContent='Verified publisher · signature valid';
