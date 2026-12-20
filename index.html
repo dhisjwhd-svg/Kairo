@@ -16,6 +16,8 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:34px 0 17px}.section-head h2{font-size:22px;letter-spacing:-.045em;margin:0;font-weight:650}.section-head p{color:var(--muted);font-size:12px;margin:4px 0 0}.tools{display:flex;gap:10px;align-items:center;margin-bottom:18px}.search{flex:1;max-width:420px;position:relative}.search input{padding-left:38px}.search:before{content:"⌕";position:absolute;left:13px;top:7px;color:#85827d;font-size:22px}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:transparent;color:var(--muted);padding:7px 11px;border-radius:999px;font-size:12px}.filter.active,.filter:hover{background:#282828;color:var(--text);border-color:#414141}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.module{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0;transition:transform .18s,border-color .18s}.module:hover{transform:translateY(-2px);border-color:#4a463e}.module-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.module-icon{width:43px;height:43px;border-radius:13px;background:#242424;display:grid;place-items:center;overflow:hidden;color:var(--accent);font-weight:750;font-size:15px}.module-icon img{width:100%;height:100%;object-fit:cover}.tag{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#b9b2a5;border:1px solid #39352f;border-radius:999px;padding:5px 8px}.module h3{font-size:17px;letter-spacing:-.035em;margin:0 0 4px;font-weight:650}.module .sub{color:var(--muted);font-size:12px;min-height:36px}.meta{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0 15px}.meta span{background:#222;color:#b9b6af;padding:4px 7px;border-radius:6px;font-size:10px}.module-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;gap:8px}.version{color:#85827d;font-size:11px}.module-foot button{padding:7px 10px;font-size:11px}.empty{border:1px dashed #393939;border-radius:16px;padding:42px 20px;text-align:center;color:var(--muted);grid-column:1/-1}.empty strong{display:block;color:var(--soft);font-size:16px;margin-bottom:5px}.detail{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:#aaa69e;font-size:11px;display:none}.module.expanded .detail{display:block}.detail p{margin:0 0 7px}.repo-line{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}.notice{margin-top:28px;padding:15px 17px;border-left:2px solid #8d8069;background:#191816;color:#aaa69e;font-size:12px}.notice strong{color:#ded6c8}.hidden{display:none!important}.footer{border-top:1px solid var(--line);margin-top:48px;padding-top:20px;display:flex;justify-content:space-between;gap:15px;color:#77736d;font-size:11px}.footer a{color:#aaa69e;text-decoration:none}.footer a:hover{color:white}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{gap:28px;grid-template-columns:180px minmax(0,1fr)}}
 @media(max-width:720px){.topbar{height:62px}.topmeta{display:none}.layout{display:block;padding-top:25px}.sidebar{position:static;margin-bottom:25px}.side-label,.side-note{display:none}.nav{display:flex;overflow:auto;margin:0}.nav button{white-space:nowrap;padding:9px 12px}.source-panel{grid-template-columns:1fr}.input-wrap{flex-direction:column}.input-wrap button{width:100%}.section-head{align-items:start;flex-direction:column}.tools{align-items:stretch;flex-direction:column}.search{max-width:none}.grid{grid-template-columns:1fr}.hero h1{font-size:46px}.footer{flex-direction:column}}
+
+.inspector{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.78);backdrop-filter:blur(12px);display:none;place-items:center;padding:18px}.inspector.open{display:grid}.inspect-panel{width:min(100%,980px);max-height:min(88vh,900px);overflow:auto;background:#151515;border:1px solid #393939;border-radius:20px;padding:22px;box-shadow:0 24px 90px #0009}.inspect-head{display:flex;justify-content:space-between;align-items:start;gap:15px}.inspect-head h2{margin:0;font-size:24px;letter-spacing:-.05em}.inspect-meta{color:var(--muted);font-size:12px;margin:5px 0 18px}.inspect-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px}.inspect-files{border:1px solid var(--line);border-radius:12px;padding:10px;max-height:440px;overflow:auto}.inspect-file{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--soft);padding:8px;border-radius:7px;font-size:12px;overflow-wrap:anywhere}.inspect-file.active,.inspect-file:hover{background:#292929;color:white}.inspect-code{margin:0;white-space:pre;overflow:auto;max-height:440px;background:#0d0d0d;border:1px solid var(--line);border-radius:12px;padding:14px;color:#d7d3ca;font:12px/1.55 ui-monospace,SFMono-Regular,monospace}.inspect-report{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.inspect-chip{border:1px solid #383838;border-radius:8px;padding:7px 9px;color:#c9c6bf;font-size:11px}.inspect-warning{padding:12px 14px;background:#201d18;border-left:2px solid var(--accent);color:#bdb5a8;font-size:12px;margin:14px 0}.inspect-button{padding:7px 9px;font-size:11px}@media(max-width:680px){.inspect-grid{grid-template-columns:1fr}.inspect-files{max-height:170px}.inspect-code{max-height:350px}.inspect-panel{padding:16px}}
 </style>
 </head>
 <body>
@@ -59,6 +61,8 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 </main>
 </div>
 </div>
+
+<div class="inspector" id="packageInspector" role="dialog" aria-modal="true" aria-labelledby="inspectTitle"><section class="inspect-panel"><div class="inspect-head"><div><div class="eyebrow">Package inspection</div><h2 id="inspectTitle">Module ZIP</h2><div class="inspect-meta" id="inspectMeta">Checking package…</div></div><button class="ghost" id="closeInspector">Close ×</button></div><div class="inspect-report" id="inspectReport"></div><div class="inspect-warning">Kairo verifies the downloaded ZIP against the signed catalogue hash, then reads its files as text. It never executes module code or invokes stream resolvers.</div><div class="inspect-grid"><div class="inspect-files" id="inspectFiles">Package files will appear here.</div><pre class="inspect-code" id="inspectCode">Choose a file to inspect.</pre></div></section></div>
 <script>
 (() => {
   const SOURCE_DEFAULT = 'https://github.com/kas021/Synthetiq-Modules';
@@ -138,7 +142,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
     const icon=m.presentation?.iconUrl&&m.presentation.iconUrl.startsWith('https://raw.githubusercontent.com/kas021/Synthetiq-Modules/')?'<img src="'+escapeHtml(m.presentation.iconUrl)+'" alt="" loading="lazy">':escapeHtml((m.name||m.moduleId||'K').slice(0,1).toUpperCase());
     const isSaved=saved.some(x=>x.moduleId===m.moduleId);
     const action=libraryMode?'Remove':'Save to library';
-    return '<article class="module" data-id="'+id+'"><div class="module-top"><div class="module-icon">'+icon+'</div><span class="tag">'+category+'</span></div><h3>'+name+'</h3><div class="sub">'+purpose+'</div><div class="meta"><span>'+language+'</span><span>'+escapeHtml(m.contentType||'module')+'</span></div><div class="module-foot"><span class="version">v'+version+'</span><div style="display:flex;gap:6px;align-items:center"><a class="ghost" style="text-decoration:none;padding:7px 9px;font-size:11px" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Player setup ↗</a><button class="'+(libraryMode?'ghost':'secondary')+'" data-action="'+(libraryMode?'remove':'save')+'" data-id="'+id+'">'+(libraryMode?'Remove':isSaved?'Saved ✓':action)+'</button></div></div><div class="detail">'+changelog.map(x=>'<p>'+escapeHtml(x)+'</p>').join('')+'<p>Signed SHA-256: '+escapeHtml((m.sha256||'Not provided').slice(0,18))+'…</p></div></article>';
+    return '<article class="module" data-id="'+id+'"><div class="module-top"><div class="module-icon">'+icon+'</div><span class="tag">'+category+'</span></div><h3>'+name+'</h3><div class="sub">'+purpose+'</div><div class="meta"><span>'+language+'</span><span>'+escapeHtml(m.contentType||'module')+'</span></div><div class="module-foot"><span class="version">v'+version+'</span><div style="display:flex;gap:6px;align-items:center"><button class="secondary inspect-button" data-inspect="'+id+'">Inspect ZIP</button><a class="ghost" style="text-decoration:none;padding:7px 9px;font-size:11px" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Player setup ↗</a><button class="'+(libraryMode?'ghost':'secondary')+'" data-action="'+(libraryMode?'remove':'save')+'" data-id="'+id+'">'+(libraryMode?'Remove':isSaved?'Saved ✓':action)+'</button></div></div><div class="detail">'+changelog.map(x=>'<p>'+escapeHtml(x)+'</p>').join('')+'<p>Signed SHA-256: '+escapeHtml((m.sha256||'Not provided').slice(0,18))+'…</p></div></article>';
   }
   function renderModules(){
     const query=$('searchInput').value.trim().toLowerCase();
@@ -163,6 +167,8 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
     $('trustNotice').classList.toggle('hidden',view==='about');
   }
   document.addEventListener('click',event=>{
+    const inspect=event.target.closest('[data-inspect]');
+    if(inspect){inspectModulePackage(inspect.dataset.inspect);return}
     const nav=event.target.closest('[data-view]');
     if(nav){setView(nav.dataset.view);return}
     const filter=event.target.closest('[data-category]');
@@ -183,6 +189,39 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
   $('refreshRepo').addEventListener('click',loadRepository);
   $('repoUrl').addEventListener('keydown',e=>{if(e.key==='Enter')loadRepository()});
   $('searchInput').addEventListener('input',renderModules);
+
+  async function ensureZipLibrary(){
+    if(window.JSZip)return window.JSZip;
+    await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('ZIP reader could not load. Check your connection and try again.'));document.head.appendChild(s)});
+    if(!window.JSZip)throw new Error('ZIP reader did not initialize.');return window.JSZip;
+  }
+  let inspectedFiles={};
+  function showInspectionReport(items){$('inspectReport').innerHTML=items.map(x=>'<span class="inspect-chip">'+escapeHtml(x)+'</span>').join('')}
+  async function inspectModulePackage(id){
+    const m=modules.find(x=>x.moduleId===id)||saved.find(x=>x.moduleId===id);
+    if(!m||!m.packageUrl||!m.sha256){alert('This catalogue entry has no downloadable package metadata.');return}
+    $('packageInspector').classList.add('open');$('inspectTitle').textContent=m.name||m.moduleId;$('inspectMeta').textContent='Downloading signed package · '+m.version;$('inspectFiles').textContent='Downloading ZIP…';$('inspectCode').textContent='Waiting for package…';showInspectionReport(['Catalogue signature verified','ZIP hash pending']);
+    try{
+      const response=await fetch(m.packageUrl,{mode:'cors',credentials:'omit'});if(!response.ok)throw new Error('GitHub package request failed ('+response.status+').');
+      const bytes=await response.arrayBuffer();const digest=await crypto.subtle.digest('SHA-256',bytes);const actual=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+      if(actual.toLowerCase()!==String(m.sha256).toLowerCase())throw new Error('ZIP SHA-256 does not match the signed catalogue. Package rejected.');
+      const JSZip=await ensureZipLibrary();const zip=await JSZip.loadAsync(bytes);inspectedFiles={};
+      const entries=Object.values(zip.files).filter(f=>!f.dir).sort((a,b)=>a.name.localeCompare(b.name));if(entries.length>500)throw new Error('Package contains an unusually large file list; inspection stopped.');
+      for(const file of entries){if(file._data?.uncompressedSize>2000000)continue;if(/\.(js|json|md|txt|html|css)$/i.test(file.name)){try{inspectedFiles[file.name]=await file.async('string')}catch{}}else inspectedFiles[file.name]='[Binary or unsupported file — not rendered]'}
+      const names=entries.map(f=>f.name);const manifestName=names.find(n=>/(^|\/)module\.json$/i.test(n));const entryNames=names.filter(n=>/(^|\/)(index|main)\.js$/i.test(n));
+      const manifest=manifestName?JSON.parse(inspectedFiles[manifestName]||'{}'):null;const runtimeText=entryNames.map(n=>inspectedFiles[n]||'').join('\n');
+      const usesNative=/(fetchv2|searchResults|extractDetails|Synthetiq|PlayerRuntime)/i.test(runtimeText);const hasBrowserMedia=/(https?:\/\/[^\s"'<>]+\.(m3u8|mp4|webm)(\?[^\s"'<>]*)?)/i.test(runtimeText);
+      $('inspectMeta').textContent=entries.length+' files · SHA-256 matched · '+m.moduleId;
+      showInspectionReport(['SHA-256 verified',entries.length+' files in ZIP',manifestName?'Manifest found':'No module.json',entryNames.length+' JavaScript entry file(s)',usesNative?'Native Player APIs detected':'Native API not detected',hasBrowserMedia?'Direct media URL pattern detected':'No obvious direct media URL pattern']);
+      const fileNames=Object.keys(inspectedFiles).sort();$('inspectFiles').innerHTML=fileNames.length?fileNames.map((n,i)=>'<button class="inspect-file '+(i===0?'active':'')+'" data-inspect-file="'+escapeHtml(n)+'">'+escapeHtml(n)+'</button>').join(''):'No readable text files found.';
+      const first=fileNames[0];$('inspectCode').textContent=first?inspectedFiles[first]:'No text files found.';
+      $('inspectFiles').querySelectorAll('[data-inspect-file]').forEach(b=>b.addEventListener('click',()=>{$('inspectFiles').querySelectorAll('.inspect-file').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('inspectCode').textContent=inspectedFiles[b.dataset.inspectFile]??''}));
+      if(manifest)$('inspectMeta').textContent+=' · '+(manifest.name||manifest.moduleId||'Manifest parsed');
+    }catch(error){$('inspectMeta').textContent='Inspection could not be completed';$('inspectFiles').textContent='Package inspection failed.';$('inspectCode').textContent=error.message||'Unknown package error.';showInspectionReport(['Package not trusted for inspection'])}
+  }
+  $('closeInspector').addEventListener('click',()=>$('packageInspector').classList.remove('open'));
+  $('packageInspector').addEventListener('click',e=>{if(e.target===$('packageInspector'))$('packageInspector').classList.remove('open')});
+
   writeSaved();loadRepository();
 })();
 </script>
