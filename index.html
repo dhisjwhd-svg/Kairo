@@ -20,7 +20,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 </head>
 <body>
 <div class="shell">
-<header class="topbar"><a class="brand" href="#"><span class="mark">K</span> kairo</a><div class="topmeta">A considered home for your modules</div></header>
+<header class="topbar"><a class="brand" href="#"><span class="mark">K</span> kairo</a><div style="display:flex;align-items:center;gap:14px"><a class="topmeta" style="color:var(--accent);text-decoration:none" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Set up Synthetiq Player ↗</a><div class="topmeta">A considered home for your modules</div></div></header>
 <div class="layout">
 <aside class="sidebar">
 <p class="side-label">Workspace</p>
@@ -42,7 +42,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 <div class="repo-line"><span class="dot"></span><span id="repoTrust">Source not checked</span></div>
 </section>
 <div id="discoverView">
-<div class="section-head"><div><h2>Explore modules</h2><p id="moduleSummary">Connect a repository to load its catalogue.</p></div><button class="ghost" id="refreshRepo">↻ Refresh</button></div>
+<div class="section-head"><div><h2>Explore modules</h2><p id="moduleSummary">Connect a repository to load its catalogue.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="secondary" style="text-decoration:none;font-size:12px" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Install collection in Player ↗</a><button class="ghost" id="refreshRepo">↻ Refresh</button></div></div>
 <div class="tools"><div class="search"><input id="searchInput" placeholder="Search modules, languages, categories…" autocomplete="off"></div><div class="filters" id="filters"></div></div>
 <div class="grid" id="moduleGrid"><div class="empty"><strong>Your module library starts here.</strong>Import a repository to see its available modules.</div></div>
 </div>
@@ -52,7 +52,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 </div>
 <div id="aboutView" class="hidden">
 <div class="section-head"><div><h2>About Kairo</h2><p>A small, transparent layer between you and your module sources.</p></div></div>
-<div class="module" style="max-width:760px"><h3>What Kairo does</h3><p class="sub" style="min-height:0">Kairo reads a repository's signed metadata catalogue, verifies it against a pinned public key, and lets you save module entries to a local library. It does not run downloaded module code inside your browser.</p><div class="notice"><strong>Compatibility note.</strong> The Synthetiq repository publishes binary packages intended for Synthetiq Player. A browser website cannot execute those Player packages as web modules. Kairo currently imports and organizes their verified catalogue metadata; it is not a replacement runtime for Synthetiq Player.</div><p class="sub" style="margin-top:16px">Only repositories signed by Kairo's pinned publisher key are marked verified. A matching repository name or self-declared public key is not enough.</p></div>
+<div class="module" style="max-width:760px"><h3>What Kairo does</h3><p class="sub" style="min-height:0">Kairo reads the Synthetiq repository's signed metadata catalogue, verifies it against a pinned publisher key, and lets you save module entries locally. Use the Player setup link to add the official collection to Synthetiq Player and install modules there. Kairo does not run Player packages or stream their content in the browser.</p><div class="notice"><strong>How watching works.</strong> These are signed Player packages, not web extensions. Import the collection in Synthetiq Player, install a module there, then use Player for compatible playback. Kairo handles discovery, signature checks and your saved list; it does not bypass source restrictions or pretend to be the Player runtime.</div><p class="sub" style="margin-top:16px">Only repositories signed by Kairo's pinned publisher key are marked verified. A matching repository name or self-declared public key is not enough. Player installation and playback happen in the official Synthetiq app.</p></div>
 </div>
 <div class="notice" id="trustNotice"><strong>Trust, not guesswork.</strong> Kairo checks the repository signature and each module's signed metadata before marking a catalogue verified. Saving a module stores its catalogue entry locally; it does not install or execute a binary package.</div>
 <footer class="footer"><span>© 2026 Kairo · Independent module catalogue interface</span><a href="https://github.com/kas021/Synthetiq-Modules" target="_blank" rel="noopener noreferrer">Source repository ↗</a></footer>
@@ -138,7 +138,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
     const icon=m.presentation?.iconUrl&&m.presentation.iconUrl.startsWith('https://raw.githubusercontent.com/kas021/Synthetiq-Modules/')?'<img src="'+escapeHtml(m.presentation.iconUrl)+'" alt="" loading="lazy">':escapeHtml((m.name||m.moduleId||'K').slice(0,1).toUpperCase());
     const isSaved=saved.some(x=>x.moduleId===m.moduleId);
     const action=libraryMode?'Remove':'Save to library';
-    return '<article class="module" data-id="'+id+'"><div class="module-top"><div class="module-icon">'+icon+'</div><span class="tag">'+category+'</span></div><h3>'+name+'</h3><div class="sub">'+purpose+'</div><div class="meta"><span>'+language+'</span><span>'+escapeHtml(m.contentType||'module')+'</span></div><div class="module-foot"><span class="version">v'+version+'</span><button class="'+(libraryMode?'ghost':'secondary')+'" data-action="'+(libraryMode?'remove':'save')+'" data-id="'+id+'">'+(libraryMode?'Remove':isSaved?'Saved ✓':action)+'</button></div><div class="detail">'+changelog.map(x=>'<p>'+escapeHtml(x)+'</p>').join('')+'<p>Signed SHA-256: '+escapeHtml((m.sha256||'Not provided').slice(0,18))+'…</p></div></article>';
+    return '<article class="module" data-id="'+id+'"><div class="module-top"><div class="module-icon">'+icon+'</div><span class="tag">'+category+'</span></div><h3>'+name+'</h3><div class="sub">'+purpose+'</div><div class="meta"><span>'+language+'</span><span>'+escapeHtml(m.contentType||'module')+'</span></div><div class="module-foot"><span class="version">v'+version+'</span><div style="display:flex;gap:6px;align-items:center"><a class="ghost" style="text-decoration:none;padding:7px 9px;font-size:11px" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Player setup ↗</a><button class="'+(libraryMode?'ghost':'secondary')+'" data-action="'+(libraryMode?'remove':'save')+'" data-id="'+id+'">'+(libraryMode?'Remove':isSaved?'Saved ✓':action)+'</button></div></div><div class="detail">'+changelog.map(x=>'<p>'+escapeHtml(x)+'</p>').join('')+'<p>Signed SHA-256: '+escapeHtml((m.sha256||'Not provided').slice(0,18))+'…</p></div></article>';
   }
   function renderModules(){
     const query=$('searchInput').value.trim().toLowerCase();
