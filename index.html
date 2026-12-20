@@ -98,6 +98,8 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
   let modules = [];
   let saved = readSaved();
   const WATCH_KEY='kairo.animeWatchlist.v1';
+  const SELECTED_SOURCE_KEY='kairo.selectedAnimeSource.v1';
+  let selectedSourceId=(()=>{try{return localStorage.getItem(SELECTED_SOURCE_KEY)||''}catch{return ''}})();
   let watchlist=readWatchlist();
   let currentAnime=null;
   let currentEpisode=1;
@@ -190,6 +192,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
     const icon=m.presentation?.iconUrl&&m.presentation.iconUrl.startsWith('https://raw.githubusercontent.com/kas021/Synthetiq-Modules/')?'<img src="'+escapeHtml(m.presentation.iconUrl)+'" alt="" loading="lazy">':escapeHtml((m.name||m.moduleId||'K').slice(0,1).toUpperCase());
     const isSaved=saved.some(x=>x.moduleId===m.moduleId);
     const action=libraryMode?'Remove':verified?(isSaved?'Saved ✓':'Save to library'):'Verification required';
+    const isSelected=!libraryMode&&selectedSourceId===m.moduleId;
     return '<article class="module" data-id="'+id+'"><div class="module-top"><div class="module-icon">'+icon+'</div><span class="tag">'+category+'</span></div><h3>'+name+'</h3><div class="sub">'+purpose+'</div><div class="meta"><span>'+language+'</span><span>'+escapeHtml(m.contentType||'module')+'</span><span>'+(verified?'Publisher verified':'Unverified catalogue')+'</span></div><div class="module-foot"><span class="version">v'+version+'</span><div style="display:flex;gap:6px;align-items:center"><button class="secondary inspect-button" data-inspect="'+id+'">Inspect ZIP</button><a class="ghost" style="text-decoration:none;padding:7px 9px;font-size:11px" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Player setup ↗</a><button class="'+(libraryMode?'ghost':'secondary')+'" '+(!libraryMode&&!verified?'disabled':'')+' data-action="'+(libraryMode?'remove':'save')+'" data-id="'+id+'">'+action+'</button></div></div><div class="detail">'+changelog.map(x=>'<p>'+escapeHtml(x)+'</p>').join('')+'<p>Signed SHA-256: '+escapeHtml((m.sha256||'Not provided').slice(0,18))+'…</p></div></article>';
   }
   function renderModules(){
@@ -209,7 +212,11 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 
   const ANILIST='https://graphql.anilist.co';
   async function animeQuery(query,variables={}){
-    const response=await fetch(ANILIST,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables})});
+    const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),18000);
+    let response;
+    try{response=await fetch(ANILIST,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables}),signal:controller.signal})}
+    catch(error){throw new Error(error.name==='AbortError'?'Anime catalogue timed out. Check your connection and retry.':'Anime catalogue could not connect. Check your connection and retry.')}
+    finally{clearTimeout(timeout)}
     if(!response.ok)throw new Error('Anime catalogue request failed ('+response.status+').');
     const json=await response.json();if(json.errors?.length)throw new Error(json.errors[0].message||'Catalogue error');return json.data;
   }
@@ -227,7 +234,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
   }
   function renderHomeSources(){
     const sourceModules=modules;
-    $('homeSources').innerHTML=sourceModules.length?sourceModules.map(m=>'<article class="source-mini"><strong>'+escapeHtml(m.name||m.moduleId||'Unnamed source')+'</strong><small>'+escapeHtml(m.presentation?.purpose||m.presentation?.category||m.contentType||'Module')+' · '+escapeHtml(m.version||'')+' · '+(verified?'Verified':'Unverified')+'</small></article>').join(''):'<div class="anime-empty">No source entries loaded. Open Sources and import the Synthetiq catalogue.</div>';
+    $('homeSources').innerHTML=sourceModules.length?sourceModules.filter(m=>m.contentType==='video'||(m.presentation?.category||'').toLowerCase()==='anime').slice(0,12).map(m=>'<article class="source-mini"><strong>'+escapeHtml(m.name||m.moduleId||'Unnamed source')+(selectedSourceId===m.moduleId?' · Selected':'')+'</strong><small>'+escapeHtml(m.presentation?.purpose||m.presentation?.category||m.contentType||'Module')+' · '+escapeHtml(m.version||'')+' · '+(verified?'Verified':'Unverified')+'</small><button class="'+(selectedSourceId===m.moduleId?'primary':'secondary')+'" style="margin-top:9px;padding:7px 10px;font-size:11px" data-action="select" data-id="'+escapeHtml(m.moduleId)+'">'+(selectedSourceId===m.moduleId?'Selected ✓':'Select source')+'</button></article>').join(''):'<div class="anime-empty">No source entries loaded. Open Sources and import the Synthetiq catalogue.</div>';
   }
   async function searchAnime(){
     const term=$('animeSearch').value.trim();if(!term)return;
@@ -278,7 +285,10 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
     const action=event.target.closest('[data-action]');
     if(action){
       const id=action.dataset.id;
-      if(action.dataset.action==='save'){
+      if(action.dataset.action==='select'){
+        const module=modules.find(m=>m.moduleId===id);
+        if(module){selectedSourceId=id;try{localStorage.setItem(SELECTED_SOURCE_KEY,id)}catch{}renderModules();renderHomeSources();$('sourceStatus').textContent=(verified?'Verified':'Unverified')+' source selected: '+(module.name||module.moduleId)+'. Native playback still opens in Synthetiq Player.';}
+      }else if(action.dataset.action==='save'){
         const module=modules.find(m=>m.moduleId===id);
         if(module&&verified&&!saved.some(x=>x.moduleId===id)){saved.push({...module,source:repository.name,sourceUrl:lastRepoUrl});writeSaved();renderModules();renderLibrary()}
       }else{saved=saved.filter(m=>m.moduleId!==id);writeSaved();renderLibrary();renderModules()}
@@ -331,7 +341,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
   $('closeInspector').addEventListener('click',()=>$('packageInspector').classList.remove('open'));
   $('packageInspector').addEventListener('click',e=>{if(e.target===$('packageInspector'))$('packageInspector').classList.remove('open')});
 
-  writeSaved();writeWatchlist();loadRepository();loadAnimeHome();
+  writeSaved();writeWatchlist();setView('home');loadRepository();loadAnimeHome();
 })();
 </script>
 </body>
