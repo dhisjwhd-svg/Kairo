@@ -38,6 +38,7 @@ async function invoke(id,method,...args){
       const method=String(options.method||"GET").toUpperCase();
       if(!["GET","HEAD","POST"].includes(method))throw Error("Request method is not allowed.");
       const response=await fetch(url,{method,headers:{"Accept":"application/json,text/html;q=0.8",...(options.headers||{})},body:method==="POST"?(typeof options.body==="string"?options.body:JSON.stringify(options.body??{})):undefined,credentials:"omit",redirect:"follow",referrerPolicy:"no-referrer"});
+      if(!validUrl(response.url,origins))throw Error("Request blocked: redirect left the declared origin list.");
       const text=await response.text();if(text.length>1_500_000)throw Error("Response exceeds Kairo's 1.5 MB limit.");
       return Object.freeze({ok:response.ok,status:response.status,url:response.url,text,json:()=>JSON.parse(text)});
     },
