@@ -146,26 +146,37 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
   }
   async function loadRepository(){
     const status=$('sourceStatus');const trust=$('repoTrust');
-    status.className='source-status';status.textContent='Connecting and checking signed metadata…';
+    status.className='source-status';status.textContent='Loading catalogue and checking publisher signatures…';
     trust.textContent='Checking publisher signature';$('loadRepo').disabled=true;
+    let candidate=null;
     try{
       const rawUrl=githubRawUrl($('repoUrl').value);
       const response=await fetch(rawUrl,{cache:'no-store',credentials:'omit'});
       if(!response.ok)throw new Error('Repository catalogue could not be loaded ('+response.status+').');
-      const index=await response.json();
-      await verifyRepository(index);
-      repository=index;modules=index.modules;verified=true;lastRepoUrl=$('repoUrl').value.trim();try{localStorage.setItem(SOURCE_KEY,lastRepoUrl)}catch{}
+      candidate=await response.json();
+      if(!candidate||!Array.isArray(candidate.modules))throw new Error('Catalogue format is invalid: module list is missing.');
+      repository=candidate;modules=candidate.modules;
+      await verifyRepository(candidate);
+      verified=true;lastRepoUrl=$('repoUrl').value.trim();try{localStorage.setItem(SOURCE_KEY,lastRepoUrl)}catch{}
       const animeCount=modules.filter(m=>(m.presentation?.category||'').toLowerCase()==='anime').length;
       status.className='source-status good';status.textContent='Verified successfully · '+modules.length+' signed modules found.';
       trust.textContent='Verified publisher · signature valid';
-      $('moduleSummary').textContent=modules.length+' verified modules · '+animeCount+' anime modules · '+index.name;
-      renderFilters();renderModules();renderLibrary();
+      $('moduleSummary').textContent=modules.length+' verified modules · '+animeCount+' anime modules · '+(candidate.name||'repository');
     }catch(error){
-      repository=null;modules=[];verified=false;
-      status.className='source-status bad';status.textContent=error.message||'Could not verify this repository.';
-      trust.textContent='Unverified source';$('moduleSummary').textContent='No verified catalogue is currently loaded.';
-      renderFilters();renderModules();renderLibrary();
-    }finally{$('loadRepo').disabled=false}
+      repository=candidate;modules=Array.isArray(candidate?.modules)?candidate.modules:[];
+      verified=false;
+      status.className='source-status bad';
+      status.textContent=modules.length
+        ? 'Catalogue loaded · '+modules.length+' entries visible, but verification failed: '+(error.message||'unknown verification error')
+        : (error.message||'Could not load repository catalogue.');
+      trust.textContent='Unverified · saving disabled';
+      $('moduleSummary').textContent=modules.length
+        ? modules.length+' unverified entries · review publisher/signature status before using'
+        : 'No catalogue entries could be loaded.';
+    }finally{
+      renderFilters();renderModules();renderLibrary();renderHomeSources();
+      $('loadRepo').disabled=false;
+    }
   }
   function renderFilters(){
     const categories=['All',...new Set(modules.map(m=>m.presentation?.category||m.contentType||'Other'))].sort((a,b)=>a==='All'?-1:a.localeCompare(b));
@@ -178,8 +189,8 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
     const version=escapeHtml(m.version||'Unknown');const changelog=Array.isArray(m.changelog)?m.changelog.slice(0,2):[];
     const icon=m.presentation?.iconUrl&&m.presentation.iconUrl.startsWith('https://raw.githubusercontent.com/kas021/Synthetiq-Modules/')?'<img src="'+escapeHtml(m.presentation.iconUrl)+'" alt="" loading="lazy">':escapeHtml((m.name||m.moduleId||'K').slice(0,1).toUpperCase());
     const isSaved=saved.some(x=>x.moduleId===m.moduleId);
-    const action=libraryMode?'Remove':'Save to library';
-    return '<article class="module" data-id="'+id+'"><div class="module-top"><div class="module-icon">'+icon+'</div><span class="tag">'+category+'</span></div><h3>'+name+'</h3><div class="sub">'+purpose+'</div><div class="meta"><span>'+language+'</span><span>'+escapeHtml(m.contentType||'module')+'</span></div><div class="module-foot"><span class="version">v'+version+'</span><div style="display:flex;gap:6px;align-items:center"><button class="secondary inspect-button" data-inspect="'+id+'">Inspect ZIP</button><a class="ghost" style="text-decoration:none;padding:7px 9px;font-size:11px" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Player setup ↗</a><button class="'+(libraryMode?'ghost':'secondary')+'" data-action="'+(libraryMode?'remove':'save')+'" data-id="'+id+'">'+(libraryMode?'Remove':isSaved?'Saved ✓':action)+'</button></div></div><div class="detail">'+changelog.map(x=>'<p>'+escapeHtml(x)+'</p>').join('')+'<p>Signed SHA-256: '+escapeHtml((m.sha256||'Not provided').slice(0,18))+'…</p></div></article>';
+    const action=libraryMode?'Remove':verified?(isSaved?'Saved ✓':'Save to library'):'Verification required';
+    return '<article class="module" data-id="'+id+'"><div class="module-top"><div class="module-icon">'+icon+'</div><span class="tag">'+category+'</span></div><h3>'+name+'</h3><div class="sub">'+purpose+'</div><div class="meta"><span>'+language+'</span><span>'+escapeHtml(m.contentType||'module')+'</span><span>'+(verified?'Publisher verified':'Unverified catalogue')+'</span></div><div class="module-foot"><span class="version">v'+version+'</span><div style="display:flex;gap:6px;align-items:center"><button class="secondary inspect-button" data-inspect="'+id+'">Inspect ZIP</button><a class="ghost" style="text-decoration:none;padding:7px 9px;font-size:11px" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Player setup ↗</a><button class="'+(libraryMode?'ghost':'secondary')+'" '+(!libraryMode&&!verified?'disabled':'')+' data-action="'+(libraryMode?'remove':'save')+'" data-id="'+id+'">'+action+'</button></div></div><div class="detail">'+changelog.map(x=>'<p>'+escapeHtml(x)+'</p>').join('')+'<p>Signed SHA-256: '+escapeHtml((m.sha256||'Not provided').slice(0,18))+'…</p></div></article>';
   }
   function renderModules(){
     const query=$('searchInput').value.trim().toLowerCase();
@@ -215,8 +226,8 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
     }catch(e){$('trendingAnime').innerHTML='<div class="anime-empty">Anime catalogue is temporarily unavailable. '+escapeHtml(e.message)+'</div>';$('popularAnime').innerHTML='<div class="anime-empty">Try again in a moment.</div>'}
   }
   function renderHomeSources(){
-    const sourceModules=modules.filter(m=>(m.presentation?.category||'').toLowerCase()==='anime');
-    $('homeSources').innerHTML=sourceModules.length?sourceModules.map(m=>'<article class="source-mini"><strong>'+escapeHtml(m.name||m.moduleId)+'</strong><small>'+escapeHtml(m.presentation?.purpose||'Anime source')+' · '+escapeHtml(m.version||'')+'</small></article>').join(''):'<div class="anime-empty">No verified anime sources loaded yet. Open Sources to import the Synthetiq catalogue.</div>';
+    const sourceModules=modules;
+    $('homeSources').innerHTML=sourceModules.length?sourceModules.map(m=>'<article class="source-mini"><strong>'+escapeHtml(m.name||m.moduleId||'Unnamed source')+'</strong><small>'+escapeHtml(m.presentation?.purpose||m.presentation?.category||m.contentType||'Module')+' · '+escapeHtml(m.version||'')+' · '+(verified?'Verified':'Unverified')+'</small></article>').join(''):'<div class="anime-empty">No source entries loaded. Open Sources and import the Synthetiq catalogue.</div>';
   }
   async function searchAnime(){
     const term=$('animeSearch').value.trim();if(!term)return;
