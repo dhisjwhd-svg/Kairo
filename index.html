@@ -18,6 +18,10 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 @media(max-width:720px){.topbar{height:62px}.topmeta{display:none}.layout{display:block;padding-top:25px}.sidebar{position:static;margin-bottom:25px}.side-label,.side-note{display:none}.nav{display:flex;overflow:auto;margin:0}.nav button{white-space:nowrap;padding:9px 12px}.source-panel{grid-template-columns:1fr}.input-wrap{flex-direction:column}.input-wrap button{width:100%}.section-head{align-items:start;flex-direction:column}.tools{align-items:stretch;flex-direction:column}.search{max-width:none}.grid{grid-template-columns:1fr}.hero h1{font-size:46px}.footer{flex-direction:column}}
 
 .inspector{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.78);backdrop-filter:blur(12px);display:none;place-items:center;padding:18px}.inspector.open{display:grid}.inspect-panel{width:min(100%,980px);max-height:min(88vh,900px);overflow:auto;background:#151515;border:1px solid #393939;border-radius:20px;padding:22px;box-shadow:0 24px 90px #0009}.inspect-head{display:flex;justify-content:space-between;align-items:start;gap:15px}.inspect-head h2{margin:0;font-size:24px;letter-spacing:-.05em}.inspect-meta{color:var(--muted);font-size:12px;margin:5px 0 18px}.inspect-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px}.inspect-files{border:1px solid var(--line);border-radius:12px;padding:10px;max-height:440px;overflow:auto}.inspect-file{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--soft);padding:8px;border-radius:7px;font-size:12px;overflow-wrap:anywhere}.inspect-file.active,.inspect-file:hover{background:#292929;color:white}.inspect-code{margin:0;white-space:pre;overflow:auto;max-height:440px;background:#0d0d0d;border:1px solid var(--line);border-radius:12px;padding:14px;color:#d7d3ca;font:12px/1.55 ui-monospace,SFMono-Regular,monospace}.inspect-report{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.inspect-chip{border:1px solid #383838;border-radius:8px;padding:7px 9px;color:#c9c6bf;font-size:11px}.inspect-warning{padding:12px 14px;background:#201d18;border-left:2px solid var(--accent);color:#bdb5a8;font-size:12px;margin:14px 0}.inspect-button{padding:7px 9px;font-size:11px}@media(max-width:680px){.inspect-grid{grid-template-columns:1fr}.inspect-files{max-height:170px}.inspect-code{max-height:350px}.inspect-panel{padding:16px}}
+
+/* Anime home */
+.anime-home{display:grid;gap:28px}.anime-hero{position:relative;min-height:300px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#191919;display:flex;align-items:end;padding:clamp(22px,4vw,42px);isolation:isolate}.anime-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101010 0%,rgba(16,16,16,.88) 35%,rgba(16,16,16,.18) 100%),linear-gradient(0deg,rgba(16,16,16,.6),transparent);z-index:-1}.anime-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.75}.anime-hero-copy{max-width:560px}.anime-hero h1{font-size:clamp(32px,5vw,56px);line-height:1;letter-spacing:-.07em;margin:12px 0}.anime-hero p{color:#c4c0b8;max-width:480px;margin:0 0 18px}.anime-actions{display:flex;gap:9px;flex-wrap:wrap}.anime-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.anime-tile{min-width:0;cursor:pointer}.anime-poster{aspect-ratio:3/4;border-radius:13px;overflow:hidden;background:#222;border:1px solid var(--line)}.anime-poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}.anime-tile:hover .anime-poster img{transform:scale(1.035)}.anime-tile strong{display:block;font-size:12px;line-height:1.35;margin-top:8px}.anime-tile small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.anime-detail{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px}.anime-detail-poster{width:100%;border-radius:15px;border:1px solid var(--line)}.anime-detail h1{font-size:clamp(30px,5vw,48px);line-height:1.02;letter-spacing:-.065em;margin:8px 0 12px}.anime-detail p{color:var(--muted)}.episode-list{display:grid;gap:7px}.episode-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:10px 12px}.episode-row strong{font-size:12px}.episode-row small{display:block;color:var(--muted);font-size:10px}.player-box{background:#080808;border:1px solid var(--line);border-radius:17px;overflow:hidden}.player-box video{width:100%;aspect-ratio:16/9;display:block;background:#000}.player-controls{padding:15px;display:grid;gap:10px}.player-controls input{min-width:0;width:100%;background:#101010;border:1px solid #343434;border-radius:9px;padding:11px;color:var(--text)}.player-note{font-size:11px;color:var(--muted)}.anime-search{display:flex;gap:9px}.anime-search input{flex:1;min-width:0;background:#101010;border:1px solid #343434;border-radius:10px;padding:12px;color:var(--text)}.anime-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.anime-toolbar .anime-search{flex:1;min-width:240px}.anime-back{margin-bottom:18px}.anime-empty{color:var(--muted);padding:22px;border:1px dashed var(--line);border-radius:13px}.source-mini{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;min-width:0}.source-mini strong{display:block;font-size:12px}.source-mini small{color:var(--muted);font-size:10px}.source-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+@media(max-width:900px){.anime-row{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:620px){.anime-row{grid-template-columns:repeat(2,minmax(0,1fr))}.anime-detail{grid-template-columns:110px minmax(0,1fr);gap:14px}.anime-detail h1{font-size:28px}.anime-hero{min-height:270px}.source-mini-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -27,8 +31,10 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 <aside class="sidebar">
 <p class="side-label">Workspace</p>
 <nav class="nav">
-<button class="active" data-view="discover"><span>⌘</span> Discover</button>
-<button data-view="library"><span>▤</span> My library <span class="count" id="savedCount">0</span></button>
+<button class="active" data-view="home"><span>⌂</span> Home</button>
+<button data-view="discover"><span>⌘</span> Sources</button>
+<button data-view="library"><span>▤</span> My sources <span class="count" id="savedCount">0</span></button>
+<button data-view="watchlist"><span>♡</span> Watchlist <span class="count" id="watchCount">0</span></button>
 <button data-view="about"><span>ⓘ</span> About Kairo</button>
 </nav>
 <div class="side-note"><strong>One library, many sources.</strong>Bring compatible module catalogues into one calm, searchable workspace.</div>
@@ -43,6 +49,19 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 <div><label class="field-label" for="repoUrl">Repository address</label><div class="input-wrap"><input id="repoUrl" value="https://github.com/kas021/Synthetiq-Modules" spellcheck="false" autocomplete="off"><button class="primary" id="loadRepo">Import repository ↗</button></div><div class="source-status" id="sourceStatus">Ready to connect to the Synthetiq Modules catalogue.</div></div>
 <div class="repo-line"><span class="dot"></span><span id="repoTrust">Source not checked</span></div>
 </section>
+<div id="homeView">
+<section class="anime-home">
+<div class="anime-hero" id="animeHero"><div class="anime-hero-copy"><div class="eyebrow">Kairo · Your anime shelf</div><h1>Find your next<br>favorite story.</h1><p>Explore anime, open full title pages, browse episode lists and keep your watchlist in one place.</p><div class="anime-actions"><button class="primary" id="heroExplore">Explore anime</button><button class="secondary" id="heroWatchlist">Your watchlist</button></div></div></div>
+<div class="anime-toolbar"><div class="anime-search"><input id="animeSearch" placeholder="Search anime titles…" autocomplete="off"><button class="primary" id="animeSearchGo">Search</button></div></div>
+<section><div class="section-head"><div><h2>Trending now</h2><p>Fresh picks from the anime catalogue.</p></div></div><div class="anime-row" id="trendingAnime"><div class="anime-empty">Loading anime catalogue…</div></div></section>
+<section><div class="section-head"><div><h2>Popular series</h2><p>Stories people keep coming back to.</p></div></div><div class="anime-row" id="popularAnime"><div class="anime-empty">Loading catalogue…</div></div></section>
+<section><div class="section-head"><div><h2>Your connected sources</h2><p>Verified module sources available in your Kairo library.</p></div></div><div class="source-mini-grid" id="homeSources"><div class="anime-empty">Import the signed Synthetiq catalogue to see sources here.</div></div></section>
+</section></div>
+<div id="animeResultsView" class="hidden"><button class="ghost anime-back" data-view="home">← Home</button><div class="section-head"><div><h2 id="animeResultsTitle">Search results</h2><p id="animeResultsSub">Anime catalogue</p></div></div><div class="anime-row" id="animeResults"></div></div>
+<div id="animeDetailView" class="hidden"><button class="ghost anime-back" data-view="home">← Home</button><div id="animeDetailContent"></div></div>
+<div id="animePlayerView" class="hidden"><button class="ghost anime-back" id="playerBack">← Back to series</button><div class="section-head"><div><h2 id="playerHeading">Episode player</h2><p id="playerSubheading">Choose a browser-compatible stream you are authorized to play.</p></div></div><div class="player-box"><video id="kairoVideo" controls playsinline preload="metadata"></video><div class="player-controls"><label class="field-label" for="mediaUrl">Authorized direct media URL (MP4, WebM, or browser-supported HLS)</label><input id="mediaUrl" type="url" placeholder="https://your-authorized-host/video.m3u8"><div class="anime-actions"><button class="primary" id="loadMedia">Load stream</button><button class="ghost" id="clearMedia">Clear player</button></div><div class="player-note">Kairo does not extract or proxy third-party protected streams. On iPhone/iPad, Safari can play HLS natively; other browsers may require a compatible HLS player.</div><div id="playerStatus" class="player-note" role="status"></div></div></div></div>
+<div id="watchlistView" class="hidden"><div class="section-head"><div><h2>Your watchlist</h2><p>Anime saved on this device.</p></div></div><div class="anime-row" id="watchlistGrid"><div class="anime-empty">Your watchlist is empty.</div></div></div>
+
 <div id="discoverView">
 <div class="section-head"><div><h2>Explore modules</h2><p id="moduleSummary">Connect a repository to load its catalogue.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="secondary" style="text-decoration:none;font-size:12px" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Install collection in Player ↗</a><button class="ghost" id="refreshRepo">↻ Refresh</button></div></div>
 <div class="tools"><div class="search"><input id="searchInput" placeholder="Search modules, languages, categories…" autocomplete="off"></div><div class="filters" id="filters"></div></div>
@@ -76,6 +95,12 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
   let lastRepoUrl = SOURCE_DEFAULT;
   let modules = [];
   let saved = readSaved();
+  const WATCH_KEY='kairo.animeWatchlist.v1';
+  let watchlist=readWatchlist();
+  let currentAnime=null;
+  let currentEpisode=1;
+  function readWatchlist(){try{return JSON.parse(localStorage.getItem(WATCH_KEY)||'[]')}catch{return []}}
+  function writeWatchlist(){localStorage.setItem(WATCH_KEY,JSON.stringify(watchlist));$('watchCount').textContent=watchlist.length}
 
   function readSaved(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{return []}}
   function writeSaved(){localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));$('savedCount').textContent=saved.length}
@@ -158,16 +183,68 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
     const list=saved;
     $('libraryGrid').innerHTML=list.length?list.map(m=>moduleCard(m,true)).join(''):'<div class="empty"><strong>Your library is still empty.</strong>Save a module from Discover and it will appear here.</div>';
   }
+
+  const ANILIST='https://graphql.anilist.co';
+  async function animeQuery(query,variables={}){
+    const response=await fetch(ANILIST,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables})});
+    if(!response.ok)throw new Error('Anime catalogue request failed ('+response.status+').');
+    const json=await response.json();if(json.errors?.length)throw new Error(json.errors[0].message||'Catalogue error');return json.data;
+  }
+  const MEDIA_FIELDS='id title{romaji english native} description(asHtml:false) episodes seasonYear format status genres averageScore popularity coverImage{large extraLarge color} bannerImage';
+  const CARD_QUERY='query($sort:[MediaSort],$per:Int){Page(page:1,perPage:$per){media(type:ANIME,sort:$sort,isAdult:false){'+MEDIA_FIELDS+'}}}';
+  function animeCard(m){const title=m.title?.english||m.title?.romaji||'Untitled anime';return '<article class="anime-tile" data-anime-id="'+m.id+'"><div class="anime-poster"><img loading="lazy" src="'+escapeHtml(m.coverImage?.large||'')+'" alt="'+escapeHtml(title)+'"></div><strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml([m.seasonYear,m.format,m.episodes?m.episodes+' eps':''].filter(Boolean).join(' · '))+'</small></article>'}
+  async function loadAnimeHome(){
+    try{
+      const data=await animeQuery(CARD_QUERY,{sort:['TRENDING_DESC'],per:10});
+      $('trendingAnime').innerHTML=data.Page.media.map(animeCard).join('')||'<div class="anime-empty">No titles found.</div>';
+      const popular=await animeQuery(CARD_QUERY,{sort:['POPULARITY_DESC'],per:10});
+      $('popularAnime').innerHTML=popular.Page.media.map(animeCard).join('')||'<div class="anime-empty">No titles found.</div>';
+      if(data.Page.media[0]){const m=data.Page.media[0];$('animeHero').style.backgroundImage=m.bannerImage?'url('+JSON.stringify(m.bannerImage)+')':'';$('animeHero').querySelector('.anime-hero-copy').insertAdjacentHTML('beforeend','<div class="player-note" style="margin-top:10px">Featured: '+escapeHtml(m.title?.english||m.title?.romaji||'Trending anime')+'</div>')}
+    }catch(e){$('trendingAnime').innerHTML='<div class="anime-empty">Anime catalogue is temporarily unavailable. '+escapeHtml(e.message)+'</div>';$('popularAnime').innerHTML='<div class="anime-empty">Try again in a moment.</div>'}
+  }
+  function renderHomeSources(){
+    const sourceModules=modules.filter(m=>(m.presentation?.category||'').toLowerCase()==='anime');
+    $('homeSources').innerHTML=sourceModules.length?sourceModules.map(m=>'<article class="source-mini"><strong>'+escapeHtml(m.name||m.moduleId)+'</strong><small>'+escapeHtml(m.presentation?.purpose||'Anime source')+' · '+escapeHtml(m.version||'')+'</small></article>').join(''):'<div class="anime-empty">No verified anime sources loaded yet. Open Sources to import the Synthetiq catalogue.</div>';
+  }
+  async function searchAnime(){
+    const term=$('animeSearch').value.trim();if(!term)return;
+    $('animeResultsTitle').textContent='Results for “'+term+'”';$('animeResultsSub').textContent='Searching the public anime metadata catalogue…';$('animeResults').innerHTML='<div class="anime-empty">Searching…</div>';setView('animeResults');
+    try{const q='query($search:String){Page(page:1,perPage:24){media(type:ANIME,search:$search,isAdult:false,sort:SEARCH_MATCH){'+MEDIA_FIELDS+'}}}';const data=await animeQuery(q,{search:term});$('animeResultsSub').textContent=data.Page.media.length+' titles found';$('animeResults').innerHTML=data.Page.media.map(animeCard).join('')||'<div class="anime-empty">No matching anime found.</div>'}
+    catch(e){$('animeResults').innerHTML='<div class="anime-empty">'+escapeHtml(e.message)+'</div>'}
+  }
+  async function openAnime(id){
+    $('animeDetailContent').innerHTML='<div class="anime-empty">Loading series details…</div>';setView('animeDetail');
+    try{const q='query($id:Int){Media(id:$id,type:ANIME){'+MEDIA_FIELDS+' nextAiringEpisode{episode} relations{edges{relationType node{id title{english romaji}type}}}}}';const d=await animeQuery(q,{id});const m=d.Media;if(!m)throw new Error('Title not found.');currentAnime=m;
+      const title=m.title?.english||m.title?.romaji||'Anime';const desc=(m.description||'No synopsis is available.').replace(/<[^>]*>/g,'');
+      const count=Math.min(Math.max(Number(m.episodes)||0,0),500);
+      $('animeDetailContent').innerHTML='<section class="anime-detail"><img class="anime-detail-poster" src="'+escapeHtml(m.coverImage?.large||'')+'" alt="'+escapeHtml(title)+'"><div><div class="eyebrow">'+escapeHtml([m.seasonYear,m.format,m.status].filter(Boolean).join(' · '))+'</div><h1>'+escapeHtml(title)+'</h1><div class="meta">'+(m.genres||[]).slice(0,6).map(g=>'<span>'+escapeHtml(g)+'</span>').join('')+'</div><p>'+escapeHtml(desc)+'</p><p>'+escapeHtml(m.episodes?m.episodes+' listed episodes':'Episode count not supplied')+' · '+escapeHtml(m.averageScore?m.averageScore+'/100':'Score unavailable')+'</p><div class="anime-actions"><button class="primary" id="toggleWatch">'+(watchlist.some(x=>x.id===m.id)?'Remove from watchlist':'Add to watchlist')+'</button><button class="secondary" id="startEpisode" '+(count?'':'disabled')+'>Open episode 1</button></div></div></section><div class="section-head"><div><h2>Episodes</h2><p>Episode numbers are based on the catalogue episode count. Provider-specific titles and playback URLs are not supplied by this metadata service.</p></div></div><div class="episode-list">'+(count?Array.from({length:count},(_,i)=>'<div class="episode-row"><div><strong>Episode '+(i+1)+'</strong><small>'+escapeHtml(title)+'</small></div><button class="secondary" data-episode="'+(i+1)+'">Open</button></div>').join(''):'<div class="anime-empty">This catalogue does not provide an episode count.</div>')+'</div>';
+      $('toggleWatch').addEventListener('click',()=>{const exists=watchlist.some(x=>x.id===m.id);watchlist=exists?watchlist.filter(x=>x.id!==m.id):[...watchlist,m];writeWatchlist();$('toggleWatch').textContent=exists?'Add to watchlist':'Remove from watchlist'});
+      $('startEpisode')?.addEventListener('click',()=>openPlayer(1));
+      $('animeDetailContent').querySelectorAll('[data-episode]').forEach(b=>b.addEventListener('click',()=>openPlayer(Number(b.dataset.episode))));
+    }catch(e){$('animeDetailContent').innerHTML='<div class="anime-empty">'+escapeHtml(e.message)+'</div>'}
+  }
+  function openPlayer(ep){
+    if(!currentAnime)return;currentEpisode=ep;
+    $('playerHeading').textContent=(currentAnime.title?.english||currentAnime.title?.romaji||'Anime')+' · Episode '+ep;
+    $('playerSubheading').textContent='Add an authorized browser-compatible media URL to play this episode.';
+    $('mediaUrl').value='';$('playerStatus').textContent='No stream loaded.';$('kairoVideo').removeAttribute('src');$('kairoVideo').load();setView('animePlayer');
+  }
+  function renderWatchlist(){
+    $('watchlistGrid').innerHTML=watchlist.length?watchlist.map(animeCard).join(''):'<div class="anime-empty">Your watchlist is empty. Open a title and add it to your shelf.</div>';
+  }
+
   function setView(view){
     activeView=view;
-    ['discover','library','about'].forEach(v=>$(v+'View').classList.toggle('hidden',v!==view));
+    ['home','discover','library','watchlist','about','animeResults','animeDetail','animePlayer'].forEach(v=>{const el=$(v+'View');if(el)el.classList.toggle('hidden',v!==view)});
     document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
     $('hero').classList.toggle('hidden',view!=='discover');
     $('sourcePanel').classList.toggle('hidden',view!=='discover');
-    $('trustNotice').classList.toggle('hidden',view==='about');
+    $('trustNotice').classList.toggle('hidden',view==='about'||view==='home'||view==='animeDetail'||view==='animePlayer'||view==='animeResults'||view==='watchlist');
+    if(view==='home')renderHomeSources();
+    if(view==='watchlist')renderWatchlist();
   }
   document.addEventListener('click',event=>{
-    const inspect=event.target.closest('[data-inspect]');
+    const animeTile=event.target.closest('[data-anime-id]');\n    if(animeTile){openAnime(Number(animeTile.dataset.animeId));return}\n    const inspect=event.target.closest('[data-inspect]');
     if(inspect){inspectModulePackage(inspect.dataset.inspect);return}
     const nav=event.target.closest('[data-view]');
     if(nav){setView(nav.dataset.view);return}
@@ -188,7 +265,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
   $('loadRepo').addEventListener('click',loadRepository);
   $('refreshRepo').addEventListener('click',loadRepository);
   $('repoUrl').addEventListener('keydown',e=>{if(e.key==='Enter')loadRepository()});
-  $('searchInput').addEventListener('input',renderModules);
+  $('searchInput').addEventListener('input',renderModules);\n  $('animeSearchGo').addEventListener('click',searchAnime);\n  $('animeSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchAnime()});\n  $('heroExplore').addEventListener('click',()=>$('animeSearch').focus());\n  $('heroWatchlist').addEventListener('click',()=>setView('watchlist'));\n  $('playerBack').addEventListener('click',()=>setView('animeDetail'));\n  $('loadMedia').addEventListener('click',()=>{const url=$('mediaUrl').value.trim();let parsed;try{parsed=new URL(url)}catch{ $('playerStatus').textContent='Enter a valid HTTPS media URL.';return}if(parsed.protocol!=='https:'){ $('playerStatus').textContent='Only HTTPS media URLs are accepted.';return}const video=$('kairoVideo');video.src=parsed.href;video.load();video.play().then(()=>$('playerStatus').textContent='Playback started.').catch(()=>$('playerStatus').textContent='Stream loaded. Press play; this browser may not support the supplied format or host.');});\n  $('clearMedia').addEventListener('click',()=>{$('kairoVideo').pause();$('kairoVideo').removeAttribute('src');$('kairoVideo').load();$('playerStatus').textContent='Player cleared.'});
 
   async function ensureZipLibrary(){
     if(window.JSZip)return window.JSZip;
@@ -222,7 +299,7 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
   $('closeInspector').addEventListener('click',()=>$('packageInspector').classList.remove('open'));
   $('packageInspector').addEventListener('click',e=>{if(e.target===$('packageInspector'))$('packageInspector').classList.remove('open')});
 
-  writeSaved();loadRepository();
+  writeSaved();writeWatchlist();loadRepository();loadAnimeHome();
 })();
 </script>
 </body>
