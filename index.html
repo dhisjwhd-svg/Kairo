@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
 <meta name="description" content="Kairo — a calm, verified library for third-party media modules and source catalogues.">
-<title>Kairo — Module Library</title>
+<title>Kairo TV — Anime lounge</title>
 <style>
 :root{color-scheme:dark;--bg:#101010;--panel:#171717;--panel2:#1d1d1d;--line:#2b2b2b;--text:#f4f2ee;--muted:#9b9994;--soft:#c9c6bf;--accent:#d6c3a1;--green:#9bc9a8;--red:#e19a9a;--radius:18px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em}
@@ -22,12 +22,50 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 /* Anime home */
 .anime-home{display:grid;gap:28px}.anime-hero{position:relative;min-height:300px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#191919;display:flex;align-items:end;padding:clamp(22px,4vw,42px);isolation:isolate}.anime-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101010 0%,rgba(16,16,16,.88) 35%,rgba(16,16,16,.18) 100%),linear-gradient(0deg,rgba(16,16,16,.6),transparent);z-index:-1}.anime-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.75}.anime-hero-copy{max-width:560px}.anime-hero h1{font-size:clamp(32px,5vw,56px);line-height:1;letter-spacing:-.07em;margin:12px 0}.anime-hero p{color:#c4c0b8;max-width:480px;margin:0 0 18px}.anime-actions{display:flex;gap:9px;flex-wrap:wrap}.anime-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.anime-tile{min-width:0;cursor:pointer}.anime-poster{aspect-ratio:3/4;border-radius:13px;overflow:hidden;background:#222;border:1px solid var(--line)}.anime-poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}.anime-tile:hover .anime-poster img{transform:scale(1.035)}.anime-tile strong{display:block;font-size:12px;line-height:1.35;margin-top:8px}.anime-tile small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.anime-detail{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px}.anime-detail-poster{width:100%;border-radius:15px;border:1px solid var(--line)}.anime-detail h1{font-size:clamp(30px,5vw,48px);line-height:1.02;letter-spacing:-.065em;margin:8px 0 12px}.anime-detail p{color:var(--muted)}.episode-list{display:grid;gap:7px}.episode-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:10px 12px}.episode-row strong{font-size:12px}.episode-row small{display:block;color:var(--muted);font-size:10px}.player-box{background:#080808;border:1px solid var(--line);border-radius:17px;overflow:hidden}.player-box video{width:100%;aspect-ratio:16/9;display:block;background:#000}.player-controls{padding:15px;display:grid;gap:10px}.player-controls input{min-width:0;width:100%;background:#101010;border:1px solid #343434;border-radius:9px;padding:11px;color:var(--text)}.player-note{font-size:11px;color:var(--muted)}.anime-search{display:flex;gap:9px}.anime-search input{flex:1;min-width:0;background:#101010;border:1px solid #343434;border-radius:10px;padding:12px;color:var(--text)}.anime-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.anime-toolbar .anime-search{flex:1;min-width:240px}.anime-back{margin-bottom:18px}.anime-empty{color:var(--muted);padding:22px;border:1px dashed var(--line);border-radius:13px}.source-mini{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;min-width:0}.source-mini strong{display:block;font-size:12px}.source-mini small{color:var(--muted);font-size:10px}.source-mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 @media(max-width:900px){.anime-row{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:620px){.anime-row{grid-template-columns:repeat(2,minmax(0,1fr))}.anime-detail{grid-template-columns:110px minmax(0,1fr);gap:14px}.anime-detail h1{font-size:28px}.anime-hero{min-height:270px}.source-mini-grid{grid-template-columns:1fr 1fr}}
+
+/* Kairo — playful anime lounge, original visual direction */
+:root{--bg:#090a14;--panel:#141629;--panel2:#1b1e36;--line:#2b2e4d;--text:#f7f5ff;--muted:#aaa9c4;--soft:#dddaf4;--accent:#ff83c7;--green:#83e6c1;--red:#ff8d9f;--radius:20px}
+body{background:radial-gradient(ellipse at 78% -10%,#38215c 0,transparent 34%),radial-gradient(ellipse at 0% 35%,#172b4c 0,transparent 30%),var(--bg);background-attachment:fixed}
+.topbar{background:rgba(9,10,20,.82);border-color:#282a47}
+.mark{border:0;border-radius:10px;background:linear-gradient(135deg,#ff79c6,#9278ff 60%,#5ce1e6);color:#111;font-size:15px;box-shadow:0 5px 22px #a76bff44}
+.brand{font-size:21px}.brand:after{content:"TV";font-size:9px;letter-spacing:.12em;color:#ff9bd5;background:#34213e;border:1px solid #63345f;border-radius:6px;padding:3px 5px;margin-left:1px}
+.topmeta{color:#aaa8ca}
+.nav button{border-radius:13px}.nav button.active,.nav button:hover{background:#242440;color:#fff}
+.side-note{background:#15172b;border-color:#303253}.side-note strong{color:#ffaddb}
+.hero{border-color:#2c2d4b}.eyebrow{color:#ff9bd5}
+.primary{background:linear-gradient(110deg,#ff83c7,#b28bff);color:#171020;border:0;box-shadow:0 7px 24px #c66bc533}.primary:hover{filter:brightness(1.08);background:linear-gradient(110deg,#ff9bd5,#c1a2ff)}
+.secondary{background:#242641;border-color:#3a3d63}.secondary:hover,.ghost:hover{background:#303354}
+.ghost{border-color:#343653}
+.source-panel,.module,.source-mini{background:linear-gradient(145deg,#171a30,#111426);border-color:#303252}
+.input-wrap input,.search input,.anime-search input,.player-controls input{background:#0d1020;border-color:#343657}
+.filter{border-color:#343657}.filter.active,.filter:hover{background:#312344;border-color:#a65f9a}
+.module{border-radius:18px}.module:hover{border-color:#9b70bb;box-shadow:0 14px 35px #0004}
+.module-icon{background:linear-gradient(145deg,#28294b,#3b2850);color:#ff9bd5}
+.tag{background:#28213b;border-color:#54345e;color:#ffb1db}
+.meta span{background:#242641;color:#d0cde8}
+.anime-hero{min-height:340px;border-radius:25px;border-color:#39325e;background-color:#17152c;box-shadow:0 20px 70px #0004}
+.anime-hero:before{background:linear-gradient(90deg,#0c0d1c 0%,rgba(12,13,28,.82) 40%,rgba(12,13,28,.16) 100%),linear-gradient(0deg,rgba(12,13,28,.55),transparent)}
+.anime-hero h1{max-width:560px;text-shadow:0 4px 24px #0008}
+.anime-hero p{color:#e0d9f2}
+.anime-poster{border-radius:16px;border-color:#343657;box-shadow:0 8px 22px #0003}
+.anime-tile strong{font-size:13px}.anime-tile:hover .anime-poster{border-color:#ff83c7;box-shadow:0 10px 28px #bd62b533}
+.anime-tile:hover strong{color:#ffb2dc}
+.section-head h2{font-size:24px}.section-head p{color:#a5a2c1}
+.episode-row{background:#171a30;border-color:#303252}.episode-row:hover{border-color:#8e65a9}
+.player-box{border-color:#37375a;background:#080a15}
+.notice{background:#19182b;border-left-color:#ff83c7;color:#c2bfdc}
+.inspector{background:#070812dd}.inspect-panel{background:#141629;border-color:#393b60}
+.inspect-code{background:#090b18;border-color:#303252}
+.footer{border-color:#292b49}
+.anime-empty,.empty{border-color:#383958;background:#111426}
+@media(max-width:720px){.anime-hero{min-height:310px}.topbar{padding-inline:18px}.layout{padding-inline:16px}.anime-hero h1{font-size:42px}}
+
 </style>
 <script src="./kairo-runtime.js" defer></script>
 </head>
 <body>
 <div class="shell">
-<header class="topbar"><a class="brand" href="#"><span class="mark">K</span> kairo</a><div style="display:flex;align-items:center;gap:14px"><a class="topmeta" style="color:var(--accent);text-decoration:none" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Set up Synthetiq Player ↗</a><div class="topmeta">A considered home for your modules</div></div></header>
+<header class="topbar"><a class="brand" href="#"><span class="mark">K</span> kairo</a><div style="display:flex;align-items:center;gap:14px"><a class="topmeta" style="color:var(--accent);text-decoration:none" href="https://www.synthetiq.uk/invite/player" target="_blank" rel="noopener noreferrer">Set up Synthetiq Player ↗</a><div class="topmeta">Your anime night starts here</div></div></header>
 <div class="layout">
 <aside class="sidebar">
 <p class="side-label">Workspace</p>
@@ -43,8 +81,8 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 <main>
 <section class="hero" id="hero">
 <div class="eyebrow">Module directory · 01</div>
-<h1>Your sources,<br><span>beautifully organized.</span></h1>
-<p>Kairo brings third-party module catalogues into one place. Browse source metadata, check repository trust, and keep the modules you want close at hand.</p>
+<h1>Your next<br><span>anime obsession.</span></h1>
+<p>A cozy little corner for finding your next favorite story. Browse, search, save your picks, and build a watchlist that is completely yours.</p>
 </section>
 <section class="source-panel" id="sourcePanel">
 <div><label class="field-label" for="repoUrl">Repository address</label><div class="input-wrap"><input id="repoUrl" value="https://github.com/kas021/Synthetiq-Modules" spellcheck="false" autocomplete="off"><button class="primary" id="loadRepo">Import repository ↗</button></div><div class="source-status" id="sourceStatus">Ready to connect to the Synthetiq Modules catalogue.</div></div>
@@ -52,13 +90,13 @@ main{min-width:0}.eyebrow{color:var(--accent);font-size:11px;text-transform:uppe
 </section>
 <div id="homeView">
 <section class="anime-home">
-<div class="anime-hero" id="animeHero"><div class="anime-hero-copy"><div class="eyebrow">Kairo · Your anime shelf</div><h1>Find your next<br>favorite story.</h1><p>Explore anime, open full title pages, browse episode lists and keep your watchlist in one place.</p><div class="anime-actions"><button class="primary" id="heroExplore">Explore anime</button><button class="secondary" id="heroWatchlist">Your watchlist</button></div></div></div>
+<div class="anime-hero" id="animeHero"><div class="anime-hero-copy"><div class="eyebrow">WELCOME TO YOUR ANIME CORNER</div><h1>Pick a show.<br>Catch a vibe.</h1><p>From comfort classics to new obsessions — find something worth staying up for.</p><div class="anime-actions"><span class="tag" style="align-self:center">✦ new stories, same cozy vibes</span><button class="primary" id="heroExplore">Find a show</button><button class="secondary" id="heroWatchlist">Your watchlist</button></div></div></div>
 <div class="anime-toolbar"><div class="anime-search"><input id="animeSearch" placeholder="Search anime titles…" autocomplete="off"><button class="primary" id="animeSearchGo">Search</button></div></div>
-<section><div class="section-head"><div><h2>Trending now</h2><p>Fresh picks from the anime catalogue.</p></div></div><div class="anime-row" id="trendingAnime"><div class="anime-empty">Loading anime catalogue…</div></div></section>
-<section><div class="section-head"><div><h2>Popular series</h2><p>Stories people keep coming back to.</p></div></div><div class="anime-row" id="popularAnime"><div class="anime-empty">Loading catalogue…</div></div></section>
-<section><div class="section-head"><div><h2>Your connected sources</h2><p>Verified module sources available in your Kairo library.</p></div></div><div class="source-mini-grid" id="homeSources"><div class="anime-empty">Import the signed Synthetiq catalogue to see sources here.</div></div></section>
+<section><div class="section-head"><div><h2>Hot right now ✦</h2><p>Fresh picks from the anime catalogue.</p></div></div><div class="anime-row" id="trendingAnime"><div class="anime-empty">Loading anime catalogue…</div></div></section>
+<section><div class="section-head"><div><h2>Fan favorites ♡</h2><p>Stories people keep coming back to.</p></div></div><div class="anime-row" id="popularAnime"><div class="anime-empty">Loading catalogue…</div></div></section>
+<section><div class="section-head"><div><h2>Your source shelf</h2><p>Verified module sources available in your Kairo library.</p></div></div><div class="source-mini-grid" id="homeSources"><div class="anime-empty">Import the signed Synthetiq catalogue to see sources here.</div></div></section>
 </section></div>
-<div id="animeResultsView" class="hidden"><button class="ghost anime-back" data-view="home">← Home</button><div class="section-head"><div><h2 id="animeResultsTitle">Search results</h2><p id="animeResultsSub">Anime catalogue</p></div></div><div class="anime-row" id="animeResults"></div></div>
+<div id="animeResultsView" class="hidden"><button class="ghost anime-back" data-view="home">← Home</button><div class="section-head"><div><h2 id="animeResultsTitle">Search results</h2><p id="animeResultsSub">Anime discovery</p></div></div><div class="anime-row" id="animeResults"></div></div>
 <div id="animeDetailView" class="hidden"><button class="ghost anime-back" data-view="home">← Home</button><div id="animeDetailContent"></div></div>
 <div id="animePlayerView" class="hidden"><button class="ghost anime-back" id="playerBack">← Back to series</button><div class="section-head"><div><h2 id="playerHeading">Episode player</h2><p id="playerSubheading">Choose a browser-compatible stream you are authorized to play.</p></div></div><div class="player-box"><video id="kairoVideo" controls playsinline preload="metadata"></video><div class="player-controls"><label class="field-label" for="mediaUrl">Authorized direct media URL (MP4, WebM, or browser-supported HLS)</label><input id="mediaUrl" type="url" placeholder="https://your-authorized-host/video.m3u8"><div class="anime-actions"><button class="primary" id="loadMedia">Load stream</button><button class="ghost" id="clearMedia">Clear player</button></div><div class="player-note">Kairo does not extract or proxy third-party protected streams. On iPhone/iPad, Safari can play HLS natively; other browsers may require a compatible HLS player.</div><div id="playerStatus" class="player-note" role="status"></div></div></div></div>
 <div id="watchlistView" class="hidden"><div class="section-head"><div><h2>Your watchlist</h2><p>Anime saved on this device.</p></div></div><div class="anime-row" id="watchlistGrid"><div class="anime-empty">Your watchlist is empty.</div></div></div>
