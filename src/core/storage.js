@@ -6,7 +6,8 @@ const EMPTY_STATE = {
   progress: {},
   disabledSources: [],
   importedManifests: [],
-  importedRepositories: []
+  importedRepositories: [],
+  enabledModules: []
 };
 
 export function loadState() {
@@ -20,7 +21,8 @@ export function loadState() {
       progress: saved.progress && typeof saved.progress === "object" ? saved.progress : {},
       disabledSources: Array.isArray(saved.disabledSources) ? saved.disabledSources : [],
       importedManifests: Array.isArray(saved.importedManifests) ? saved.importedManifests : [],
-      importedRepositories: Array.isArray(saved.importedRepositories) ? saved.importedRepositories : []
+      importedRepositories: Array.isArray(saved.importedRepositories) ? saved.importedRepositories : [],
+      enabledModules: Array.isArray(saved.enabledModules) ? saved.enabledModules : []
     };
   } catch {
     return structuredClone(EMPTY_STATE);
