@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <title>Kairo</title>
-  <style>
-    :root { color-scheme: light; background: #fff; }
-    * { box-sizing: border-box; }
-    html, body {
-      width: 100%;
-      min-height: 100%;
-      margin: 0;
-      background: #fff;
-    }
-    body { min-height: 100vh; }
-  </style>
+  <meta name="theme-color" content="#f7f6fb">
+  <meta name="description" content="Kairo — a personal media library with a modular source system.">
+  <link rel="icon" href="./assets/kairo-mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="./site.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Kairo — your watch space</title>
 </head>
-<body></body>
+<body>
+  <div id="app" class="app-shell">
+    <div class="boot-screen" role="status" aria-live="polite">
+      <span class="boot-mark">k.</span>
+      <span>Opening Kairo…</span>
+    </div>
+  </div>
+  <script type="module" src="./src/app.js"></script>
+</body>
 </html>
