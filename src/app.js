@@ -13,6 +13,15 @@ let selectedSeries = null;
 let currentPlayback = null;
 let localObjectUrl = null;
 let toastTimer = null;
+let anipmResults = [];
+let anipmLoading = false;
+let anipmError = "";
+let selectedAniPmAnime = null;
+let anipmEpisodes = [];
+let anipmEpisodeOffset = 0;
+let anipmHasMoreEpisodes = false;
+let anipmEpisodesLoading = false;
+let anipmWatchLinks = [];
 
 const navItems = [
   { id: "home", label: "Home", icon: "⌂" },
@@ -89,11 +98,58 @@ function renderHome() {
     (results.length ? '<div class="grid">' + results.map(mediaCard).join("") + '</div>' : emptyState("◈", "No active sources", "Enable a source to start browsing.", "Open sources", "go-sources")) + '</section>';
 }
 
+function renderAniPmResults() {
+  if (!state.enabledModules.includes("anipm-v1")) return "";
+  const cards = anipmResults.map((item) => {
+    const image = item.attributes?.posterImage?.small || item.attributes?.posterImage?.medium || "";
+    const safeImage = /^https:\/\/media\.kitsu\.io\//i.test(image) ? image : "";
+    const title = item.attributes?.canonicalTitle || item.attributes?.titles?.en || "Untitled anime";
+    const rating = item.attributes?.ageRating || "Unrated";
+    return '<button class="anime-result" data-action="open-anipm-anime" data-anime-id="' + escapeHTML(item.id) + '">' +
+      (safeImage ? '<img src="' + escapeHTML(safeImage) + '" alt="" loading="lazy">' : '<span class="anime-placeholder">K.</span>') +
+      '<span class="anime-result-copy"><strong>' + escapeHTML(title) + '</strong><small>' + escapeHTML(item.attributes?.subtype || "Anime") + ' · ' + escapeHTML(item.attributes?.startDate?.slice(0, 4) || "Year unknown") + ' · ' + escapeHTML(rating) + '</small><small>' + escapeHTML(item.attributes?.episodeCount ? item.attributes.episodeCount + " episodes" : "Episode count unavailable") + '</small></span><span class="anime-result-arrow">↗</span></button>';
+  }).join("");
+  return '<section class="section anipm-section"><div class="section-head"><div><h2>AniPM · Anime catalogue</h2><p>Module identity #84 · catalogue bridge enabled</p></div><span class="tag">Enabled</span></div>' +
+    (anipmLoading ? '<div class="notice">Searching the anime catalogue…</div>' : '') +
+    (anipmError ? '<div class="notice error">' + escapeHTML(anipmError) + '</div>' : '') +
+    (cards ? '<div class="anime-results">' + cards + '</div>' : (!anipmLoading && query ? '<div class="notice">No matching titles found. Try another search.</div>' : '<div class="notice">Search above to find anime titles and open their episode lists.</div>')) +
+    '</section>';
+}
+
+function renderAniPmDetails() {
+  if (!selectedAniPmAnime) return "";
+  const attrs = selectedAniPmAnime.attributes || {};
+  const title = attrs.canonicalTitle || attrs.titles?.en || "Anime";
+  const episodes = anipmEpisodes.map((episode) => {
+    const a = episode.attributes || {};
+    return '<div class="episode-row"><div class="episode-meta"><div class="episode-number">EPISODE ' + escapeHTML(a.number ?? a.relativeNumber ?? "—") + (a.seasonNumber ? ' · SEASON ' + escapeHTML(a.seasonNumber) : '') + '</div><div class="episode-name">' + escapeHTML(a.canonicalTitle || a.titles?.en || "Episode") + '</div><div class="source-status">' + escapeHTML(a.airDate || "Air date unavailable") + (a.length ? ' · ' + escapeHTML(a.length) + ' min' : '') + '</div></div><span class="tag">Episode info</span></div>';
+  }).join("");
+  const links = anipmWatchLinks.map((link) => {
+    const a = link.attributes || {};
+    let url = "";
+    try { const parsed = new URL(a.url || ""); if (parsed.protocol === "https:") url = parsed.href; } catch {}
+    if (!url) return "";
+    return '<a class="button small outline" href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(a.siteName || a.name || "Official streaming service") + ' ↗</a>';
+  }).join("");
+  const poster = attrs.posterImage?.large || attrs.posterImage?.medium || "";
+  const safePoster = /^https:\/\/media\.kitsu\.io\//i.test(poster) ? poster : "";
+  return '<section class="section anipm-section"><div class="section-head"><button class="text-button" data-action="back-anipm">← Back to results</button><span class="tag">AniPM #84</span></div>' +
+    '<div class="anipm-detail">' + (safePoster ? '<img src="' + escapeHTML(safePoster) + '" alt="" loading="lazy">' : '') +
+    '<div><div class="eyebrow">Synthetiq catalogue · Kitsu metadata</div><h2>' + escapeHTML(title) + '</h2><p>' + escapeHTML(attrs.synopsis || attrs.description || "No synopsis is available.") + '</p><div class="source-status">' + escapeHTML(attrs.ageRating || "Unrated") + ' · ' + escapeHTML(attrs.subtype || "Anime") + ' · ' + escapeHTML(attrs.episodeCount || "Unknown") + ' episodes</div></div></div>' +
+    '<div class="section-head" style="margin-top:22px"><div><h2>Episodes</h2><p>Episode names and release information from Kitsu.</p></div></div>' +
+    (anipmEpisodesLoading ? '<div class="notice">Loading episodes…</div>' : '') +
+    (episodes ? '<div class="episode-list">' + episodes + '</div>' : '<div class="notice">No episode entries are currently listed for this title.</div>') +
+    (anipmHasMoreEpisodes ? '<button class="button small outline" data-action="load-more-anipm-episodes" style="margin-top:12px">Load more episodes</button>' : '') +
+    (links ? '<div class="section-head" style="margin-top:24px"><div><h2>Where to watch</h2><p>Provider links listed by Kitsu. Availability varies by region.</p></div></div><div class="provider-links">' + links + '</div>' : '<div class="notice" style="margin-top:22px">No official streaming links were listed by Kitsu for this title. Episode listings are metadata only; this package is not running inside Kairo.</div>') +
+    '</section>';
+}
+
 function renderDiscover() {
   const results = getAllResults(query);
   return '<div class="page-heading"><div><div class="eyebrow">Find something to watch</div><h1>Discover</h1><p>Search the catalogues provided by your active source adapters.</p></div></div>' +
     '<form id="discover-form" class="search-wrap" style="width:100%;max-width:520px;margin-bottom:22px"><span class="search-symbol">⌕</span><input id="discover-query" aria-label="Search catalogue" value="' + escapeHTML(query) + '" placeholder="Search titles or keywords…"></form>' +
-    (results.length ? '<div class="grid">' + results.map(mediaCard).join("") + '</div>' : emptyState("⌕", query ? "No matches found" : "No active sources", query ? "Try a different title or clear your search." : "Enable a source in Sources to browse its catalogue.", query ? "Clear search" : "Manage sources", query ? "clear-search" : "go-sources"));
+    (results.length ? '<div class="grid">' + results.map(mediaCard).join("") + '</div>' : (state.enabledModules.includes("anipm-v1") ? "" : emptyState("⌕", query ? "No matches found" : "No active sources", query ? "Try a different title or clear your search." : "Enable a source in Sources to browse its catalogue.", query ? "Clear search" : "Manage sources", query ? "clear-search" : "go-sources"))) +
+    renderAniPmResults() + (selectedAniPmAnime ? renderAniPmDetails() : "");
 }
 
 function renderDetails() {
@@ -301,8 +357,8 @@ app.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   const action = button.dataset.action;
-  if (action === "navigate") { page = button.dataset.page; selectedSeries = null; render(); }
-  if (action === "go-discover") { page = "discover"; selectedSeries = null; render(); }
+  if (action === "navigate") { page = button.dataset.page; selectedSeries = null; selectedAniPmAnime = null; render(); }
+  if (action === "go-discover") { page = "discover"; selectedSeries = null; selectedAniPmAnime = null; render(); }
   if (action === "go-library") { page = "library"; render(); }
   if (action === "go-sources") { page = "sources"; render(); }
   if (action === "go-settings") { page = "settings"; render(); }
@@ -325,6 +381,17 @@ app.addEventListener("click", async (event) => {
   }
   if (action === "resume") startPlayback(button.dataset.source, button.dataset.series, button.dataset.episode, button.dataset.edition);
   if (action === "close-player") closePlayer();
+  if (action === "toggle-module") {
+    const id = button.dataset.module;
+    if (id === "anipm-v1") {
+      state.enabledModules = state.enabledModules.includes(id) ? state.enabledModules.filter((item) => item !== id) : [...state.enabledModules, id];
+      saveState(state); selectedAniPmAnime = null; anipmResults = []; anipmError = ""; render();
+      notify(state.enabledModules.includes(id) ? "AniPM #84 catalogue bridge enabled. Search anime in Discover." : "AniPM catalogue bridge disabled.");
+    }
+  }
+  if (action === "open-anipm-anime") openAniPmAnime(button.dataset.animeId);
+  if (action === "back-anipm") { selectedAniPmAnime = null; anipmEpisodes = []; anipmWatchLinks = []; render(); }
+  if (action === "load-more-anipm-episodes") loadMoreAniPmEpisodes();
   if (action === "toggle-source") {
     const id = button.dataset.source;
     state.disabledSources = state.disabledSources.includes(id) ? state.disabledSources.filter((item) => item !== id) : [...state.disabledSources, id];
@@ -357,7 +424,9 @@ app.addEventListener("submit", (event) => {
     query = input ? input.value.trim() : "";
     page = "discover";
     selectedSeries = null;
+    selectedAniPmAnime = null;
     render();
+    if (state.enabledModules.includes("anipm-v1") && query) searchAniPmCatalog(query);
   }
 });
 
@@ -371,6 +440,71 @@ app.addEventListener("change", (event) => {
     render();
   }
 });
+
+async function kitsuFetch(path) {
+  const response = await fetch("https://kitsu.io/api/edge" + path, { headers: { Accept: "application/vnd.api+json" } });
+  if (!response.ok) throw new Error("Anime catalogue returned HTTP " + response.status + ".");
+  return response.json();
+}
+
+async function searchAniPmCatalog(term) {
+  anipmLoading = true; anipmError = ""; anipmResults = []; render();
+  try {
+    const params = new URLSearchParams();
+    params.set("filter[text]", term);
+    params.set("page[limit]", "18");
+    params.set("sort", "-userCount");
+    const result = await kitsuFetch("/anime?" + params.toString());
+    anipmResults = (result.data || []).filter((item) => {
+      const rating = String(item.attributes?.ageRating || "").toUpperCase();
+      return !["R18", "R", "R+"].includes(rating) && item.attributes?.nsfw !== true;
+    });
+    if (!anipmResults.length) anipmError = "No suitable catalogue results were returned for that search.";
+  } catch (error) {
+    anipmError = error.message || "Could not reach the anime catalogue.";
+  } finally {
+    anipmLoading = false; render();
+  }
+}
+
+async function openAniPmAnime(id) {
+  if (!state.enabledModules.includes("anipm-v1")) return;
+  selectedAniPmAnime = anipmResults.find((item) => item.id === id) || null;
+  if (!selectedAniPmAnime) return;
+  anipmEpisodes = []; anipmEpisodeOffset = 0; anipmHasMoreEpisodes = false; anipmWatchLinks = []; anipmEpisodesLoading = true; render();
+  try {
+    const [episodesResult, detailResult] = await Promise.all([
+      kitsuFetch("/anime/" + encodeURIComponent(id) + "/episodes?page%5Blimit%5D=20&page%5Boffset%5D=0&sort=number"),
+      kitsuFetch("/anime/" + encodeURIComponent(id) + "?include=streamingLinks")
+    ]);
+    anipmEpisodes = episodesResult.data || [];
+    anipmHasMoreEpisodes = Boolean(episodesResult.links?.next);
+    anipmEpisodeOffset = anipmEpisodes.length;
+    const included = detailResult.included || [];
+    anipmWatchLinks = included.filter((item) => item.type === "streamingLinks");
+  } catch (error) {
+    anipmError = error.message || "Could not load this title's episode list.";
+  } finally {
+    anipmEpisodesLoading = false; render();
+  }
+}
+
+async function loadMoreAniPmEpisodes() {
+  if (!selectedAniPmAnime || anipmEpisodesLoading || !anipmHasMoreEpisodes) return;
+  anipmEpisodesLoading = true; render();
+  try {
+    const result = await kitsuFetch("/anime/" + encodeURIComponent(selectedAniPmAnime.id) + "/episodes?page%5Blimit%5D=20&page%5Boffset%5D=" + anipmEpisodeOffset + "&sort=number");
+    const next = result.data || [];
+    anipmEpisodes = [...anipmEpisodes, ...next];
+    anipmEpisodeOffset += next.length;
+    anipmHasMoreEpisodes = Boolean(result.links?.next);
+  } catch (error) {
+    anipmError = error.message || "Could not load more episodes.";
+    notify(anipmError);
+  } finally {
+    anipmEpisodesLoading = false; render();
+  }
+}
 
 async function importRepository() {
   const feedback = document.querySelector("#repository-feedback");
@@ -397,6 +531,10 @@ async function importRepository() {
       version: String(module.version || "Unknown").slice(0, 40),
       contentType: String(module.contentType || "").slice(0, 30),
       language: String(module.presentation?.language || "").slice(0, 80),
+      identityNumber: Number.isInteger(module.moduleIdentityNumber) ? module.moduleIdentityNumber : null,
+      moduleFamilyId: String(module.moduleFamilyId || "").slice(0, 100),
+      purpose: String(module.presentation?.purpose || "").slice(0, 100),
+      minAppVersion: String(module.minAppVersion || "").slice(0, 40),
       presentation: { category: String(module.presentation?.category || "").slice(0, 60), language: String(module.presentation?.language || "").slice(0, 80) },
       packageUrl: module.packageUrl
     }));
