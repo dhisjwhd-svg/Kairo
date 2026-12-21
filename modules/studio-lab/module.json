@@ -1,0 +1,11 @@
+{
+  "id": "studio-lab",
+  "name": "Studio Lab",
+  "version": "1.0.0",
+  "runtime": "kairo-adapter-v1",
+  "kind": "built-in",
+  "contentTypes": ["video"],
+  "capabilities": ["search", "details", "episodes", "resolve"],
+  "allowedOrigins": ["https://interactive-examples.mdn.mozilla.net"],
+  "description": "Fictional QA catalogue used to test Kairo's source and playback pipeline."
+}
