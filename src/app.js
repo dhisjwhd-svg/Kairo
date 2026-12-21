@@ -139,11 +139,14 @@ function renderSources() {
     return '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">SL</div><div><h3>' + escapeHTML(manifest.name) + '</h3><p>' + escapeHTML(manifest.description) + '</p><div class="source-status">' + escapeHTML(manifest.version) + ' · ' + (disabled ? "Disabled" : "Active") + ' · Built-in adapter</div></div></div><button class="button small ' + (disabled ? "" : "outline") + '" data-action="toggle-source" data-source="' + escapeHTML(manifest.id) + '">' + (disabled ? "Enable" : "Disable") + '</button></div></div>';
   }).join("");
   const imported = state.importedManifests.map((manifest, index) => '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">M</div><div><h3>' + escapeHTML(manifest.name) + '</h3><p>' + escapeHTML(manifest.description || "Imported module metadata.") + '</p><div class="source-status">' + escapeHTML(manifest.id) + ' · ' + escapeHTML(manifest.version) + ' · Metadata only; no adapter installed</div></div></div><button class="button small danger" data-action="remove-manifest" data-index="' + index + '">Remove</button></div></div>').join("");
+  const repositories = state.importedRepositories.map((repository, index) => '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">GH</div><div><h3>' + escapeHTML(repository.name) + '</h3><p>' + escapeHTML(repository.fullName) + ' · ' + repository.modules.length + ' catalogue packages</p><div class="source-status">Repository catalogue imported · refreshed ' + escapeHTML(new Date(repository.importedAt).toLocaleString()) + '</div></div></div><button class="button small danger" data-action="remove-repository" data-index="' + index + '">Remove</button></div><div class="repo-module-list">' + repository.modules.map((module) => '<div class="repo-module"><div><strong>' + escapeHTML(module.name) + '</strong><div class="source-status">' + escapeHTML(module.presentation?.category || module.contentType || "Module") + ' · ' + escapeHTML(module.version || "Unknown version") + ' · ' + escapeHTML(module.language || module.presentation?.language || "Language unspecified") + '</div><div class="source-status">Synthetiq Player package · not executable in Kairo</div></div><a class="button small outline" href="' + escapeHTML(module.packageUrl) + '" target="_blank" rel="noopener noreferrer">View package ↗</a></div>').join("") + '</div></div>').join("");
   return '<div class="page-heading"><div><div class="eyebrow">Modular by design</div><h1>Sources</h1><p>Each source is an adapter with its own identity, catalogue and resolver.</p></div></div>' +
+    '<section class="section"><div class="section-head"><h2>Import a GitHub module repository</h2></div><div class="form-card"><h3>Repository URL</h3><p>Paste a public GitHub repository URL. Kairo will read its repository.json catalogue and list the published packages here.</p><label class="form-label" for="repository-url">GitHub repository</label><input class="text-input" id="repository-url" type="url" placeholder="https://github.com/owner/repository" value="https://github.com/kas021/Synthetiq-Modules"><div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="button small" data-action="import-repository">Import repository</button><span class="card-sub" style="margin:0">Catalogue import · package runtime compatibility is checked separately</span></div><div id="repository-feedback" aria-live="polite"></div></div></section>' +
     '<section class="section"><div class="section-head"><h2>Installed adapters</h2><span class="tag">' + registry.list().length + ' registered</span></div><div style="display:grid;gap:10px">' + builtIn + '</div></section>' +
     '<section class="section"><div class="section-head"><h2>Import module metadata</h2></div><div class="form-card"><h3>Inspect a Kairo manifest</h3><p>Paste a JSON manifest to validate and save its metadata. For safety, Kairo never executes JavaScript downloaded from a module or website. A compatible adapter must be reviewed and added to the app.</p>' +
     '<label class="form-label" for="manifest-input">Module manifest (JSON)</label><textarea class="text-area" id="manifest-input" placeholder=\'{"id":"my-source","name":"My Source","version":"1.0.0","runtime":"kairo-adapter-v1","allowedOrigins":["https://example.com"]}\'></textarea>' +
     '<div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="button small" data-action="import-manifest">Validate and save</button><span class="card-sub" style="margin:0">Metadata import only · no remote code execution</span></div><div id="manifest-feedback" aria-live="polite"></div></div></section>' +
+    (repositories ? '<section class="section"><div class="section-head"><h2>Imported GitHub repositories</h2></div><div style="display:grid;gap:12px">' + repositories + '</div></section>' : '') +
     (imported ? '<section class="section"><div class="section-head"><h2>Imported metadata</h2></div><div style="display:grid;gap:10px">' + imported + '</div></section>' : '');
 }
 
@@ -329,6 +332,11 @@ app.addEventListener("click", async (event) => {
   }
   if (action === "clear-search") { query = ""; render(); }
   if (action === "import-manifest") importManifest();
+  if (action === "import-repository") importRepository();
+  if (action === "remove-repository") {
+    state.importedRepositories.splice(Number(button.dataset.index), 1);
+    saveState(state); render(); notify("Repository catalogue removed.");
+  }
   if (action === "remove-manifest") {
     state.importedManifests.splice(Number(button.dataset.index), 1);
     saveState(state); render(); notify("Imported metadata removed.");
@@ -363,6 +371,48 @@ app.addEventListener("change", (event) => {
     render();
   }
 });
+
+async function importRepository() {
+  const feedback = document.querySelector("#repository-feedback");
+  const input = document.querySelector("#repository-url");
+  const showError = (message) => {
+    if (feedback) feedback.innerHTML = '<div class="notice error">' + escapeHTML(message) + '</div>';
+  };
+  try {
+    const parsed = new URL((input?.value || "").trim());
+    if (parsed.protocol !== "https:" || parsed.hostname !== "github.com") throw new Error("Use a public https://github.com/owner/repository URL.");
+    const parts = parsed.pathname.split("/").filter(Boolean);
+    if (parts.length < 2) throw new Error("Enter a repository URL with an owner and repository name.");
+    const owner = parts[0], name = parts[1].replace(/\.git$/i, "");
+    if (!/^[a-zA-Z0-9-]+$/.test(owner) || !/^[a-zA-Z0-9_.-]+$/.test(name)) throw new Error("That GitHub repository address is not valid.");
+    if (feedback) feedback.innerHTML = '<div class="notice">Reading repository catalogue…</div>';
+    const api = "https://api.github.com/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(name) + "/contents/repository.json";
+    const response = await fetch(api, { headers: { Accept: "application/vnd.github.raw+json" } });
+    if (!response.ok) throw new Error(response.status === 404 ? "No repository.json was found. This importer currently supports signed-catalogue repositories that publish that file." : "GitHub returned " + response.status + ". Check the repository is public and try again.");
+    const catalogue = await response.json();
+    if (!catalogue || !Array.isArray(catalogue.modules) || !catalogue.repositoryId || !catalogue.name) throw new Error("The repository.json file does not match the expected module-catalogue format.");
+    const modules = catalogue.modules.filter((module) => module && typeof module.moduleId === "string" && typeof module.name === "string" && typeof module.packageUrl === "string" && /^https:\/\/github\.com\//i.test(module.packageUrl)).map((module) => ({
+      id: module.moduleId.slice(0, 120),
+      name: module.name.slice(0, 100),
+      version: String(module.version || "Unknown").slice(0, 40),
+      contentType: String(module.contentType || "").slice(0, 30),
+      language: String(module.presentation?.language || "").slice(0, 80),
+      presentation: { category: String(module.presentation?.category || "").slice(0, 60), language: String(module.presentation?.language || "").slice(0, 80) },
+      packageUrl: module.packageUrl
+    }));
+    if (!modules.length) throw new Error("The catalogue contains no supported package entries.");
+    const fullName = owner + "/" + name;
+    const record = { repositoryId: String(catalogue.repositoryId).slice(0, 120), name: String(catalogue.name).slice(0, 100), fullName, url: "https://github.com/" + fullName, modules, importedAt: Date.now() };
+    const existing = state.importedRepositories.findIndex((item) => item.fullName.toLowerCase() === fullName.toLowerCase());
+    if (existing >= 0) state.importedRepositories[existing] = record;
+    else state.importedRepositories.push(record);
+    saveState(state);
+    render();
+    notify("Imported " + modules.length + " catalogue packages. Playback compatibility is not implied.");
+  } catch (error) {
+    showError(error.message || "The repository could not be imported.");
+  }
+}
 
 function importManifest() {
   const feedback = document.querySelector("#manifest-feedback");
