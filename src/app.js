@@ -140,7 +140,7 @@ function renderAniPmDetails() {
     (anipmEpisodesLoading ? '<div class="notice">Loading episodes…</div>' : '') +
     (episodes ? '<div class="episode-list">' + episodes + '</div>' : '<div class="notice">No episode entries are currently listed for this title.</div>') +
     (anipmHasMoreEpisodes ? '<button class="button small outline" data-action="load-more-anipm-episodes" style="margin-top:12px">Load more episodes</button>' : '') +
-    (links ? '<div class="section-head" style="margin-top:24px"><div><h2>Where to watch</h2><p>Provider links listed by Kitsu. Availability varies by region.</p></div></div><div class="provider-links">' + links + '</div>' : '<div class="notice" style="margin-top:22px">No official streaming links were listed by Kitsu for this title. Episode listings are metadata only; this package is not running inside Kairo.</div>') +
+    '<div class="section-head" style="margin-top:24px"><div><h2>Watch options</h2><p>Open a streaming service and search this title. Availability depends on your region and subscription.</p></div></div><div class="provider-links">' + (links || animeServiceLinks(title).map((service) => '<a class="button small outline" href="' + escapeHTML(service.url) + '" target="_blank" rel="noopener noreferrer">Find on ' + escapeHTML(service.name) + ' ↗</a>').join("")) + '</div><div class="notice" style="margin-top:14px">These buttons open official service search pages. Kairo cannot play Synthetiq's native package files as browser video; direct in-player streaming requires an authorized browser-compatible provider.</div>' +
     '</section>';
 }
 
@@ -189,13 +189,30 @@ function renderLibrary() {
     (progress.length ? '<div class="grid">' + [...new Map(progress.map((item) => [item.sourceId + ":" + item.id, item])).values()].map(mediaCard).join("") + '</div>' : emptyState("◷", "No active progress", "Your unfinished episodes will show up here.", "Browse catalogue", "go-discover")) + '</section>';
 }
 
+function isAniPmModule(module) {
+  const identity = Number(module?.identityNumber ?? module?.moduleIdentityNumber);
+  const id = String(module?.id || module?.moduleId || "").toLowerCase();
+  const name = String(module?.name || "").toLowerCase().replace(/[^a-z]/g, "");
+  return identity === 84 || id.includes("anipm") || name === "anipm";
+}
+
+function animeServiceLinks(title) {
+  const q = encodeURIComponent(title);
+  return [
+    { name: "Crunchyroll", url: "https://www.crunchyroll.com/search?q=" + q },
+    { name: "Netflix", url: "https://www.netflix.com/search?q=" + q },
+    { name: "Hulu", url: "https://www.hulu.com/search?q=" + q },
+    { name: "Prime Video", url: "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" + q }
+  ];
+}
+
 function renderSources() {
   const builtIn = registry.list().map((manifest) => {
     const disabled = state.disabledSources.includes(manifest.id);
     return '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">SL</div><div><h3>' + escapeHTML(manifest.name) + '</h3><p>' + escapeHTML(manifest.description) + '</p><div class="source-status">' + escapeHTML(manifest.version) + ' · ' + (disabled ? "Disabled" : "Active") + ' · Built-in adapter</div></div></div><button class="button small ' + (disabled ? "" : "outline") + '" data-action="toggle-source" data-source="' + escapeHTML(manifest.id) + '">' + (disabled ? "Enable" : "Disable") + '</button></div></div>';
   }).join("");
   const imported = state.importedManifests.map((manifest, index) => '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">M</div><div><h3>' + escapeHTML(manifest.name) + '</h3><p>' + escapeHTML(manifest.description || "Imported module metadata.") + '</p><div class="source-status">' + escapeHTML(manifest.id) + ' · ' + escapeHTML(manifest.version) + ' · Metadata only; no adapter installed</div></div></div><button class="button small danger" data-action="remove-manifest" data-index="' + index + '">Remove</button></div></div>').join("");
-  const repositories = state.importedRepositories.map((repository, index) => '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">GH</div><div><h3>' + escapeHTML(repository.name) + '</h3><p>' + escapeHTML(repository.fullName) + ' · ' + repository.modules.length + ' catalogue packages</p><div class="source-status">Repository catalogue imported · refreshed ' + escapeHTML(new Date(repository.importedAt).toLocaleString()) + '</div></div></div><button class="button small danger" data-action="remove-repository" data-index="' + index + '">Remove</button></div><div class="repo-module-list">' + repository.modules.map((module) => '<div class="repo-module"><div><strong>' + escapeHTML(module.name) + '</strong><div class="source-status">' + escapeHTML(module.presentation?.category || module.contentType || "Module") + (module.identityNumber || (module.id === "anipm-v1" ? 84 : null) ? ' · Identity #' + escapeHTML(module.identityNumber || 84) : '') + ' · ' + escapeHTML(module.version || "Unknown version") + ' · ' + escapeHTML(module.language || module.presentation?.language || "Language unspecified") + '</div><div class="source-status">Synthetiq Player package · not executable in Kairo</div></div>' + (module.id === "anipm-v1" ? '<button class="button small ' + (state.enabledModules.includes(module.id) ? "outline" : "") + '" data-action="toggle-module" data-module="' + escapeHTML(module.id) + '">' + (state.enabledModules.includes(module.id) ? "Disable catalogue" : "Enable catalogue") + '</button>' : '') + '<a class="button small outline" href="' + escapeHTML(module.packageUrl) + '" target="_blank" rel="noopener noreferrer">View package ↗</a></div>').join("") + '</div></div>').join("");
+  const repositories = state.importedRepositories.map((repository, index) => '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">GH</div><div><h3>' + escapeHTML(repository.name) + '</h3><p>' + escapeHTML(repository.fullName) + ' · ' + repository.modules.length + ' catalogue packages</p><div class="source-status">Repository catalogue imported · refreshed ' + escapeHTML(new Date(repository.importedAt).toLocaleString()) + '</div></div></div><button class="button small danger" data-action="remove-repository" data-index="' + index + '">Remove</button></div><div class="repo-module-list">' + repository.modules.map((module) => '<div class="repo-module"><div><strong>' + escapeHTML(module.name) + '</strong><div class="source-status">' + escapeHTML(module.presentation?.category || module.contentType || "Module") + (module.identityNumber || (isAniPmModule(module) ? 84 : null) ? ' · Identity #' + escapeHTML(module.identityNumber || 84) : '') + ' · ' + escapeHTML(module.version || "Unknown version") + ' · ' + escapeHTML(module.language || module.presentation?.language || "Language unspecified") + '</div><div class="source-status">' + (isAniPmModule(module) ? "AniPM #84 catalogue bridge · metadata supported" : "Synthetiq Player binary · not a Kairo web adapter") + '</div></div>' + (isAniPmModule(module) ? '<button class="button small ' + (state.enabledModules.includes("anipm-v1") ? "outline" : "") + '" data-action="toggle-module" data-module="anipm-v1">' + (state.enabledModules.includes("anipm-v1") ? "Disable catalogue" : "Enable catalogue") + '</button>' : '') + '<a class="button small outline" href="' + escapeHTML(module.packageUrl) + '" target="_blank" rel="noopener noreferrer">View package ↗</a></div>').join("") + '</div></div>').join("");
   return '<div class="page-heading"><div><div class="eyebrow">Modular by design</div><h1>Sources</h1><p>Each source is an adapter with its own identity, catalogue and resolver.</p></div></div>' +
     '<section class="section"><div class="section-head"><h2>Import a GitHub module repository</h2></div><div class="form-card"><h3>Repository URL</h3><p>Paste a public GitHub repository URL. Kairo will read its repository.json catalogue and list the published packages here.</p><label class="form-label" for="repository-url">GitHub repository</label><input class="text-input" id="repository-url" type="url" placeholder="https://github.com/owner/repository" value="https://github.com/kas021/Synthetiq-Modules"><div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="button small" data-action="import-repository">Import repository</button><span class="card-sub" style="margin:0">Catalogue import · package runtime compatibility is checked separately</span></div><div id="repository-feedback" aria-live="polite"></div></div></section>' +
     '<section class="section"><div class="section-head"><h2>Installed adapters</h2><span class="tag">' + registry.list().length + ' registered</span></div><div style="display:grid;gap:10px">' + builtIn + '</div></section>' +
@@ -527,7 +544,7 @@ async function importRepository() {
     const catalogue = await response.json();
     if (!catalogue || !Array.isArray(catalogue.modules) || !catalogue.repositoryId || !catalogue.name) throw new Error("The repository.json file does not match the expected module-catalogue format.");
     const modules = catalogue.modules.filter((module) => module && typeof module.moduleId === "string" && typeof module.name === "string" && typeof module.packageUrl === "string" && /^https:\/\/github\.com\//i.test(module.packageUrl)).map((module) => ({
-      id: module.moduleId.slice(0, 120),
+      id: (Number.isInteger(module.moduleIdentityNumber) && module.moduleIdentityNumber === 84) || /anipm/i.test(module.moduleId + " " + module.name) ? "anipm-v1" : module.moduleId.slice(0, 120),
       name: module.name.slice(0, 100),
       version: String(module.version || "Unknown").slice(0, 40),
       contentType: String(module.contentType || "").slice(0, 30),
