@@ -146,8 +146,8 @@ function renderSources() {
     '<section class="section"><div class="section-head"><h2>Import module metadata</h2></div><div class="form-card"><h3>Inspect a Kairo manifest</h3><p>Paste a JSON manifest to validate and save its metadata. For safety, Kairo never executes JavaScript downloaded from a module or website. A compatible adapter must be reviewed and added to the app.</p>' +
     '<label class="form-label" for="manifest-input">Module manifest (JSON)</label><textarea class="text-area" id="manifest-input" placeholder=\'{"id":"my-source","name":"My Source","version":"1.0.0","runtime":"kairo-adapter-v1","allowedOrigins":["https://example.com"]}\'></textarea>' +
     '<div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="button small" data-action="import-manifest">Validate and save</button><span class="card-sub" style="margin:0">Metadata import only · no remote code execution</span></div><div id="manifest-feedback" aria-live="polite"></div></div></section>' +
-    (repositories ? '<section class="section"><div class="section-head"><h2>Imported GitHub repositories</h2></div><div style="display:grid;gap:12px">' + repositories + '</div></section>' : '') +
-    (imported ? '<section class="section"><div class="section-head"><h2>Imported metadata</h2></div><div style="display:grid;gap:10px">' + imported + '</div></section>' : '');
+    (repositories.length ? '<section class="section"><div class="section-head"><h2>Imported GitHub repositories</h2></div><div style="display:grid;gap:12px">' + repositories + '</div></section>' : '') +
+    (imported.length ? '<section class="section"><div class="section-head"><h2>Imported metadata</h2></div><div style="display:grid;gap:10px">' + imported + '</div></section>' : '');
 }
 
 function renderSettings() {
