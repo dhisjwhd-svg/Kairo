@@ -137,7 +137,7 @@ function renderAniPmDetails() {
     '<div class="anipm-detail">' + (safePoster ? '<img src="' + escapeHTML(safePoster) + '" alt="" loading="lazy">' : '') +
     '<div><div class="eyebrow">Synthetiq catalogue · Kitsu metadata</div><h2>' + escapeHTML(title) + '</h2><p>' + escapeHTML(attrs.synopsis || attrs.description || "No synopsis is available.") + '</p><div class="source-status">' + escapeHTML(attrs.ageRating || "Unrated") + ' · ' + escapeHTML(attrs.subtype || "Anime") + ' · ' + escapeHTML(attrs.episodeCount || "Unknown") + ' episodes</div></div></div>' +
     '<div class="section-head" style="margin-top:22px"><div><h2>Episodes</h2><p>Episode names and release information from Kitsu.</p></div></div>' +
-    (anipmEpisodesLoading ? '<div class="notice">Loading episodes…</div>' : '') +
+    (anipmError ? '<div class="notice error">' + escapeHTML(anipmError) + '</div>' : '') +\n    (anipmEpisodesLoading ? '<div class="notice">Loading episodes…</div>' : '') +
     (episodes ? '<div class="episode-list">' + episodes + '</div>' : '<div class="notice">No episode entries are currently listed for this title.</div>') +
     (anipmHasMoreEpisodes ? '<button class="button small outline" data-action="load-more-anipm-episodes" style="margin-top:12px">Load more episodes</button>' : '') +
     '<div class="section-head" style="margin-top:24px"><div><h2>Watch options</h2><p>Open a streaming service and search this title. Availability depends on your region and subscription.</p></div></div><div class="provider-links">' + (links || animeServiceLinks(title).map((service) => '<a class="button small outline" href="' + escapeHTML(service.url) + '" target="_blank" rel="noopener noreferrer">Find on ' + escapeHTML(service.name) + ' ↗</a>').join("")) + '</div><div class="notice" style="margin-top:14px">These buttons open official service search pages. Kairo cannot play Synthetiq's native package files as browser video; direct in-player streaming requires an authorized browser-compatible provider.</div>' +
@@ -147,7 +147,7 @@ function renderAniPmDetails() {
 function renderDiscover() {
   const results = getAllResults(query);
   return '<div class="page-heading"><div><div class="eyebrow">Find something to watch</div><h1>Discover</h1><p>Search the catalogues provided by your active source adapters.</p></div></div>' +
-    '<form id="discover-form" class="search-wrap" style="width:100%;max-width:520px;margin-bottom:22px"><span class="search-symbol">⌕</span><input id="discover-query" aria-label="Search catalogue" value="' + escapeHTML(query) + '" placeholder="Search titles or keywords…"></form>' +
+    '<form id="discover-form" class="search-wrap discover-search" style="width:100%;max-width:520px;margin-bottom:22px"><span class="search-symbol">⌕</span><input id="discover-query" aria-label="Search catalogue" value="' + escapeHTML(query) + '" placeholder="Search titles or keywords…"><button class="button small" type="submit">Search</button></form>' +
     (results.length ? '<div class="grid">' + results.map(mediaCard).join("") + '</div>' : (state.enabledModules.includes("anipm-v1") ? "" : emptyState("⌕", query ? "No matches found" : "No active sources", query ? "Try a different title or clear your search." : "Enable a source in Sources to browse its catalogue.", query ? "Clear search" : "Manage sources", query ? "clear-search" : "go-sources"))) +
     (selectedAniPmAnime ? renderAniPmDetails() : renderAniPmResults());
 }
