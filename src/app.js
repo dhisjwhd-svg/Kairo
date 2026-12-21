@@ -149,7 +149,7 @@ function renderDiscover() {
   return '<div class="page-heading"><div><div class="eyebrow">Find something to watch</div><h1>Discover</h1><p>Search the catalogues provided by your active source adapters.</p></div></div>' +
     '<form id="discover-form" class="search-wrap" style="width:100%;max-width:520px;margin-bottom:22px"><span class="search-symbol">⌕</span><input id="discover-query" aria-label="Search catalogue" value="' + escapeHTML(query) + '" placeholder="Search titles or keywords…"></form>' +
     (results.length ? '<div class="grid">' + results.map(mediaCard).join("") + '</div>' : (state.enabledModules.includes("anipm-v1") ? "" : emptyState("⌕", query ? "No matches found" : "No active sources", query ? "Try a different title or clear your search." : "Enable a source in Sources to browse its catalogue.", query ? "Clear search" : "Manage sources", query ? "clear-search" : "go-sources"))) +
-    renderAniPmResults() + (selectedAniPmAnime ? renderAniPmDetails() : "");
+    (selectedAniPmAnime ? renderAniPmDetails() : renderAniPmResults());
 }
 
 function renderDetails() {
