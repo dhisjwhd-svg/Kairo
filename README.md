@@ -55,3 +55,11 @@ The prototype starts as a guest. Favourites, progress, source metadata and setti
 ## Deployment
 
 The main branch is published through GitHub Pages by .github/workflows/pages.yml. The workflow runs JavaScript syntax checks before deployment.
+
+## Import a GitHub module catalogue
+
+Open **Sources → Import a GitHub module repository** and paste a public repository URL that publishes a `repository.json` catalogue. Kairo reads the catalogue, validates its basic structure, and lists package names, versions, categories and package links. Re-importing the same repository refreshes its catalogue.
+
+### Synthetiq compatibility
+
+The public `kas021/Synthetiq-Modules` repository publishes signed packages for the **Synthetiq Player** module runtime. Kairo can import and display its catalogue entries, but those packaged modules are not Kairo adapters and cannot be run by Kairo's browser runtime. The package links open the upstream GitHub release; importing the catalogue does not install or execute package code and does not enable playback. Real playback integration requires a browser-compatible adapter and a documented, authorized interface.
