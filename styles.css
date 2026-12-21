@@ -30,3 +30,7 @@
 .anipm-detail p{margin:0;color:var(--muted);font-size:11px;line-height:1.7;white-space:pre-line}
 .provider-links{display:flex;gap:9px;flex-wrap:wrap}
 @media(max-width:700px){.anime-results{grid-template-columns:1fr}.anipm-detail{grid-template-columns:92px minmax(0,1fr);gap:13px;padding:13px}.anipm-detail h2{font-size:18px}}
+
+.discover-search{display:flex;align-items:center;gap:8px;padding-right:6px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.discover-search input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important}
+.discover-search .button{flex-shrink:0}
