@@ -14,3 +14,19 @@
 .repo-module strong{font-size:12px}
 .repo-module .button{flex-shrink:0;text-decoration:none}
 @media(max-width:520px){.repo-module{align-items:flex-start;flex-direction:column}.repo-module .button{align-self:flex-start}}
+
+.anime-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.anime-result{display:flex;align-items:center;gap:12px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-align:left;transition:transform .18s,border-color .18s}
+.anime-result:hover{transform:translateY(-2px);border-color:#cfc4e9}
+.anime-result img,.anime-placeholder{width:58px;height:78px;flex:0 0 58px;object-fit:cover;border-radius:9px;background:#f0ebfb}
+.anime-placeholder{display:grid;place-items:center;color:var(--accent);font-weight:850}
+.anime-result-copy{display:grid;gap:5px;min-width:0}
+.anime-result-copy strong{font-size:12px;line-height:1.4}
+.anime-result-copy small{color:var(--muted);font-size:10px;line-height:1.4}
+.anime-result-arrow{margin-left:auto;color:var(--accent)}
+.anipm-detail{display:grid;grid-template-columns:130px minmax(0,1fr);gap:20px;padding:18px;border:1px solid var(--line);border-radius:17px;background:#fff}
+.anipm-detail img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:11px}
+.anipm-detail h2{margin:7px 0;font-size:22px;letter-spacing:-.04em}
+.anipm-detail p{margin:0;color:var(--muted);font-size:11px;line-height:1.7;white-space:pre-line}
+.provider-links{display:flex;gap:9px;flex-wrap:wrap}
+@media(max-width:700px){.anime-results{grid-template-columns:1fr}.anipm-detail{grid-template-columns:92px minmax(0,1fr);gap:13px;padding:13px}.anipm-detail h2{font-size:18px}}
