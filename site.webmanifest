@@ -1,0 +1,11 @@
+{
+  "name": "Kairo — Your Watch Space",
+  "short_name": "Kairo",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f6fa",
+  "theme_color": "#f7f6fa",
+  "icons": [
+    { "src": "./assets/kairo-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
