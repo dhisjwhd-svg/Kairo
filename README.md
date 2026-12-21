@@ -63,3 +63,10 @@ Open **Sources → Import a GitHub module repository** and paste a public reposi
 ### Synthetiq compatibility
 
 The public `kas021/Synthetiq-Modules` repository publishes signed packages for the **Synthetiq Player** module runtime. Kairo can import and display its catalogue entries, but those packaged modules are not Kairo adapters and cannot be run by Kairo's browser runtime. The package links open the upstream GitHub release; importing the catalogue does not install or execute package code and does not enable playback. Real playback integration requires a browser-compatible adapter and a documented, authorized interface.
+
+
+## Synthetiq AniPM #84 catalogue bridge
+
+After importing `kas021/Synthetiq-Modules`, open **Sources** and enable the **AniPM** catalogue bridge (module identity #84). Open **Discover** and search for an anime title. Kairo uses the public Kitsu JSON:API to show title metadata, age-rating labels and paginated episode names; if Kitsu lists official streaming-service links for a title, those links are shown as external destinations.
+
+This is a catalogue bridge, not execution of the AniPM ZIP package. The repository README describes the published modules as binary-only Synthetiq Player packages and does not publish editable module source. Kairo therefore does not run AniPM's private resolver or claim to stream those episodes in its own player. Episode entries are metadata; external watch links appear only when supplied by Kitsu. Mature-rated entries are filtered from this browse view. See the [Kitsu API documentation](https://hummingbird-me.github.io/api-docs/) for the public catalogue interface.
