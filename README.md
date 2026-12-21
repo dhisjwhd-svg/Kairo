@@ -1,43 +1,57 @@
 # Kairo
 
-**A considered home for your modules.**
+Kairo is an original, browser-first media library built around a modular source system. It keeps source discovery, the personal library and playback as separate parts so one source can be changed without losing watch history.
 
-Kairo is a lightweight, browser-based module catalogue interface. It imports signed repository metadata, verifies the publisher signature against a pinned public key, and lets you save module entries to a local library.
+## Current foundation
 
-## Current integration
+- Single-page interface with Home, Discover, Library, Sources and Settings.
+- A small built-in **Studio Lab** demo source with fictional catalogue entries.
+- A source-adapter contract for search, details, episode lists and stream resolution.
+- Local favourites and watch progress, saved in the browser.
+- Native HTML video playback, captions, playback speed and local video-file playback.
+- Manifest intake that validates metadata but never executes remote JavaScript.
+- Responsive layout, keyboard-accessible controls and a GitHub Pages deployment workflow.
 
-Kairo is preconfigured to read the public [Synthetiq Modules](https://github.com/kas021/Synthetiq-Modules) repository.
-
-- Reads `repository.json` directly from the repository's raw GitHub endpoint.
-- Verifies the repository signature using the pinned P-256 publisher key.
-- Verifies each module's signed metadata before showing the catalogue as trusted.
-- Displays module name, category, language, version, purpose, and release notes.
-- Supports search, category filters, and a browser-local saved library.
-- Includes responsive layouts for desktop and mobile.
-
-## Important compatibility detail
-
-Synthetiq Modules publishes signed binary packages intended for **Synthetiq Player**. Those packages are not browser JavaScript extensions and cannot be executed by a static website.
-
-Kairo currently imports and organizes the verified catalogue metadata. Saving an entry adds it to Kairo's local library; it does not install, run, or modify the binary package. A compatible native runtime and its own secure installation process are required to execute those packages.
+The demo source uses a public sample video to exercise the playback pipeline. It is not an anime catalogue and does not imply access to any third-party service.
 
 ## Run locally
 
-Open `index.html` in a modern browser, or serve the repository with any static web server. The Web Crypto API requires a secure context (HTTPS or localhost) for signature verification.
+Because Kairo uses JavaScript modules, serve this folder over HTTP rather than opening index.html as a file.
+
+    python3 -m http.server 8000
+
+Then open http://localhost:8000.
+
+## Source adapter contract
+
+A reviewed adapter is registered in src/core/registry.js and exposes:
+
+- **manifest**: stable id, display name, version and declared capabilities.
+- **search(query)**: returns series cards with stable source-scoped IDs.
+- **details(seriesId)**: returns metadata for one series.
+- **episodes(seriesId)**: returns ordered episodes and available editions.
+- **resolve(episodeId, edition)**: resolves the selected episode just before playback.
+
+Kairo stores stable content identities and progress, not temporary stream URLs or request credentials. External manifests can be inspected and saved as metadata, but imported remote code is never executed. A new source needs a reviewed adapter and an explicit permissions/compatibility check before it can become active.
 
 ## Project structure
 
-```
-Kairo/
-├── index.html
-└── README.md
-```
+- index.html — application shell.
+- styles.css — responsive interface and player styling.
+- src/app.js — navigation and screen interactions.
+- src/core/registry.js — adapter registry and contract checks.
+- src/core/storage.js — versioned local library storage.
+- src/modules/orbit.js — fictional QA source and sample playback path.
+- assets/ — app mark and demo captions.
 
-## Source
+## Current limitations
 
-- Catalogue: [kas021/Synthetiq-Modules](https://github.com/kas021/Synthetiq-Modules)
-- Metadata endpoint: `https://raw.githubusercontent.com/kas021/Synthetiq-Modules/main/repository.json`
+This is the first browser prototype, not a released native app. Source support depends on each provider's documented interface, permission to access its catalogue and media, browser CORS behaviour, supported codecs and caption delivery. Kairo does not bypass logins, access controls, paywalls, regional restrictions or provider protections. Downloads, accounts, cloud sync and remote executable modules are not implemented.
 
-## Status
+## Privacy
 
-Early implementation. The catalogue reader and metadata verification are implemented; native package installation and playback are intentionally outside the scope of this browser-only build.
+The prototype starts as a guest. Favourites, progress, source metadata and settings remain in the browser's local storage. No Kairo account or server-side user profile is used.
+
+## Deployment
+
+The main branch is published through GitHub Pages by .github/workflows/pages.yml. The workflow runs JavaScript syntax checks before deployment.
