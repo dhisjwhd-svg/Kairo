@@ -1,4 +1,4 @@
-name: Deploy Kairo to GitHub Pages
+name: Build and deploy Kairo
 
 on:
   push:
@@ -15,17 +15,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build-and-deploy:
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+      url: \${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
+      - name: Check out repository
         uses: actions/checkout@v4
-      - name: Configure Pages
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript
+        run: |
+          node --check src/app.js
+          node --check src/core/registry.js
+          node --check src/core/storage.js
+          node --check src/modules/orbit.js
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload site artifact
+      - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
