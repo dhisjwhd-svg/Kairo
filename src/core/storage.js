@@ -5,7 +5,8 @@ const EMPTY_STATE = {
   favourites: [],
   progress: {},
   disabledSources: [],
-  importedManifests: []
+  importedManifests: [],
+  importedRepositories: []
 };
 
 export function loadState() {
@@ -18,7 +19,8 @@ export function loadState() {
       favourites: Array.isArray(saved.favourites) ? saved.favourites : [],
       progress: saved.progress && typeof saved.progress === "object" ? saved.progress : {},
       disabledSources: Array.isArray(saved.disabledSources) ? saved.disabledSources : [],
-      importedManifests: Array.isArray(saved.importedManifests) ? saved.importedManifests : []
+      importedManifests: Array.isArray(saved.importedManifests) ? saved.importedManifests : [],
+      importedRepositories: Array.isArray(saved.importedRepositories) ? saved.importedRepositories : []
     };
   } catch {
     return structuredClone(EMPTY_STATE);
