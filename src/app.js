@@ -492,15 +492,17 @@ async function openAniPmAnime(id) {
   if (!selectedAniPmAnime) return;
   anipmEpisodes = []; anipmEpisodeOffset = 0; anipmHasMoreEpisodes = false; anipmWatchLinks = []; anipmEpisodesLoading = true; render();
   try {
-    const [episodesResult, detailResult] = await Promise.all([
-      kitsuFetch("/anime/" + encodeURIComponent(id) + "/episodes?page%5Blimit%5D=20&page%5Boffset%5D=0&sort=number"),
-      kitsuFetch("/anime/" + encodeURIComponent(id) + "?include=streamingLinks")
-    ]);
+    const episodesResult = await kitsuFetch("/anime/" + encodeURIComponent(id) + "/episodes?page%5Blimit%5D=20&page%5Boffset%5D=0&sort=number");
     anipmEpisodes = episodesResult.data || [];
     anipmHasMoreEpisodes = Boolean(episodesResult.links?.next);
     anipmEpisodeOffset = anipmEpisodes.length;
-    const included = detailResult.included || [];
-    anipmWatchLinks = included.filter((item) => item.type === "streamingLinks");
+    try {
+      const detailResult = await kitsuFetch("/anime/" + encodeURIComponent(id) + "?include=streamingLinks");
+      const included = detailResult.included || [];
+      anipmWatchLinks = included.filter((item) => item.type === "streamingLinks");
+    } catch {
+      anipmWatchLinks = [];
+    }
   } catch (error) {
     anipmError = error.message || "Could not load this title's episode list.";
   } finally {
