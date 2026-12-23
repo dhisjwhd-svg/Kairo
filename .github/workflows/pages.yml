@@ -31,6 +31,7 @@ jobs:
       - name: Validate JavaScript
         run: |
           node --check src/app.js
+          node --check src/kairo-live.js
           node --check src/core/registry.js
           node --check src/core/storage.js
           node --check src/modules/orbit.js
