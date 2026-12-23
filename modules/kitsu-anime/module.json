@@ -5,10 +5,10 @@
   "runtime": "kairo-catalog-v1",
   "kind": "built-in",
   "contentTypes": ["anime"],
-  "capabilities": ["browse", "search", "details", "episodes", "external-links"],
+  "capabilities": ["browse", "search", "details", "episodes", "external-links", "direct-media-playback"],
   "allowedOrigins": [
     "https://kitsu.io",
     "https://media.kitsu.io"
   ],
-  "description": "Browse anime metadata, episode listings and official provider links. Catalogue-only; no in-player stream resolver."
+  "description": "Browse anime metadata, episode listings and official provider links. Catalogue metadata plus user-supplied direct media playback in Kairo's native player."
 }
