@@ -137,7 +137,7 @@ function saveAnimeStream(animeId, episodeId, url) {
   let all = {}; try { all = JSON.parse(localStorage.getItem("kairo.anime.streams.v1") || "{}"); } catch {}
   all[animeId + ":" + episodeId] = url; localStorage.setItem("kairo.anime.streams.v1", JSON.stringify(all));
 }
-\nfunction renderAniPmDetails() {
+function renderAniPmDetails() {
   if (!selectedAniPmAnime) return "";
   const attrs = selectedAniPmAnime.attributes || {};
   const title = attrs.canonicalTitle || attrs.titles?.en || "Anime";
