@@ -39,5 +39,5 @@ test("player resolver only accepts official MegaPlay embeds", () => {
 });
 test("Anikoto API rate limit is explained clearly", async () => {
   globalThis.fetch = async () => response({ ok: false }, 429);
-  await assert.rejects(() => kitsuAnimeCatalog.browse(), /rate-limiting/i);
+  await assert.rejects(() => kitsuAnimeCatalog.browse({ offset: 60 }), /rate-limiting/i);
 });
