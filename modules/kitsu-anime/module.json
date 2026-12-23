@@ -1,14 +1,27 @@
 {
-  "id": "kairo-kitsu-anime",
-  "name": "Kitsu Anime Catalogue",
-  "version": "1.0.0",
+  "id": "kairo-anipm-player",
+  "name": "AniPM Anime & Player",
+  "version": "2.0.0",
   "runtime": "kairo-catalog-v1",
   "kind": "built-in",
-  "contentTypes": ["anime"],
-  "capabilities": ["browse", "search", "details", "episodes", "external-links", "direct-media-playback"],
-  "allowedOrigins": [
-    "https://kitsu.io",
-    "https://media.kitsu.io"
+  "contentTypes": [
+    "anime"
   ],
-  "description": "Browse anime metadata, episode listings and official provider links. Catalogue metadata plus user-supplied direct media playback in Kairo's native player."
+  "capabilities": [
+    "browse",
+    "search",
+    "details",
+    "episodes",
+    "sub",
+    "dub",
+    "embedded-playback",
+    "subtitles",
+    "quality-selection",
+    "auto-next"
+  ],
+  "allowedOrigins": [
+    "https://ani.pm",
+    "https://media.ani.pm"
+  ],
+  "description": "Live anime catalogue and official embedded playback with Sub/Dub, subtitles, adaptive quality and auto-next."
 }
