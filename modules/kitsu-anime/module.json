@@ -5,7 +5,7 @@
   "runtime": "kairo-catalog-v1",
   "kind": "built-in",
   "contentTypes": ["anime"],
-  "capabilities": ["search", "details", "episodes", "external-links"],
+  "capabilities": ["browse", "search", "details", "episodes", "external-links"],
   "allowedOrigins": [
     "https://kitsu.io",
     "https://media.kitsu.io"
