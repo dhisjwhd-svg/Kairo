@@ -427,7 +427,8 @@ app.addEventListener("click", async (event) => {
       anipmSearchController?.abort(); anipmDetailController?.abort();
       selectedAniPmAnime = null; anipmResults = []; anipmEpisodes = []; anipmWatchLinks = []; anipmError = "";
       saveState(state); render();
-      notify(!enabled ? "Kitsu anime catalogue enabled. Search anime in Discover." : "Anime catalogue disabled.");
+      if (!enabled) loadPopularAnime(true);
+      notify(!enabled ? "Kitsu anime catalogue enabled. Popular anime are loading." : "Anime catalogue disabled.");
     }
   }
   if (action === "open-anipm-anime") openAniPmAnime(button.dataset.animeId);
