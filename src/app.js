@@ -1,6 +1,7 @@
 import { ModuleRegistry } from "./core/registry.js";
 import { loadState, saveState, toggleFavourite, writeProgress, isFavourite } from "./core/storage.js";
 import { orbitModule } from "./modules/orbit.js";
+import { kitsuAnimeCatalog } from "./modules/kitsu-anime-catalog.js";
 
 const app = document.querySelector("#app");
 const registry = new ModuleRegistry();
@@ -22,6 +23,8 @@ let anipmEpisodeOffset = 0;
 let anipmHasMoreEpisodes = false;
 let anipmEpisodesLoading = false;
 let anipmWatchLinks = [];
+let anipmSearchController = null;
+let anipmDetailController = null;
 
 const navItems = [
   { id: "home", label: "Home", icon: "⌂" },
@@ -99,7 +102,7 @@ function renderHome() {
 }
 
 function renderAniPmResults() {
-  if (!state.enabledModules.includes("anipm-v1")) return "";
+  if (!isAnimeCatalogEnabled()) return "";
   const cards = anipmResults.map((item) => {
     const image = item.attributes?.posterImage?.small || item.attributes?.posterImage?.medium || "";
     const safeImage = /^https:\/\/media\.kitsu\.io\//i.test(image) ? image : "";
@@ -190,6 +193,10 @@ function renderLibrary() {
     (progress.length ? '<div class="grid">' + [...new Map(progress.map((item) => [item.sourceId + ":" + item.id, item])).values()].map(mediaCard).join("") + '</div>' : emptyState("◷", "No active progress", "Your unfinished episodes will show up here.", "Browse catalogue", "go-discover")) + '</section>';
 }
 
+function isAnimeCatalogEnabled() {
+  return state.enabledModules.includes("kairo-kitsu-catalog-v1") || state.enabledModules.includes("anipm-v1");
+}
+
 function isAniPmModule(module) {
   const identity = Number(module?.identityNumber ?? module?.moduleIdentityNumber);
   const id = String(module?.id || module?.moduleId || "").toLowerCase();
@@ -213,8 +220,10 @@ function renderSources() {
     return '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">SL</div><div><h3>' + escapeHTML(manifest.name) + '</h3><p>' + escapeHTML(manifest.description) + '</p><div class="source-status">' + escapeHTML(manifest.version) + ' · ' + (disabled ? "Disabled" : "Active") + ' · Built-in adapter</div></div></div><button class="button small ' + (disabled ? "" : "outline") + '" data-action="toggle-source" data-source="' + escapeHTML(manifest.id) + '">' + (disabled ? "Enable" : "Disable") + '</button></div></div>';
   }).join("");
   const imported = state.importedManifests.map((manifest, index) => '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">M</div><div><h3>' + escapeHTML(manifest.name) + '</h3><p>' + escapeHTML(manifest.description || "Imported module metadata.") + '</p><div class="source-status">' + escapeHTML(manifest.id) + ' · ' + escapeHTML(manifest.version) + ' · Metadata only; no adapter installed</div></div></div><button class="button small danger" data-action="remove-manifest" data-index="' + index + '">Remove</button></div></div>').join("");
-  const repositories = state.importedRepositories.map((repository, index) => '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">GH</div><div><h3>' + escapeHTML(repository.name) + '</h3><p>' + escapeHTML(repository.fullName) + ' · ' + repository.modules.length + ' catalogue packages</p><div class="source-status">Repository catalogue imported · refreshed ' + escapeHTML(new Date(repository.importedAt).toLocaleString()) + '</div></div></div><button class="button small danger" data-action="remove-repository" data-index="' + index + '">Remove</button></div><div class="repo-module-list">' + repository.modules.map((module) => '<div class="repo-module"><div><strong>' + escapeHTML(module.name) + '</strong><div class="source-status">' + escapeHTML(module.presentation?.category || module.contentType || "Module") + (module.identityNumber || (isAniPmModule(module) ? 84 : null) ? ' · Identity #' + escapeHTML(module.identityNumber || 84) : '') + ' · ' + escapeHTML(module.version || "Unknown version") + ' · ' + escapeHTML(module.language || module.presentation?.language || "Language unspecified") + '</div><div class="source-status">' + (isAniPmModule(module) ? "AniPM #84 catalogue bridge · metadata supported" : "Synthetiq Player binary · not a Kairo web adapter") + '</div></div>' + (isAniPmModule(module) ? '<button class="button small ' + (state.enabledModules.includes("anipm-v1") ? "outline" : "") + '" data-action="toggle-module" data-module="anipm-v1">' + (state.enabledModules.includes("anipm-v1") ? "Disable catalogue" : "Enable catalogue") + '</button>' : '') + '<a class="button small outline" href="' + escapeHTML(module.packageUrl) + '" target="_blank" rel="noopener noreferrer">View package ↗</a></div>').join("") + '</div></div>').join("");
-  return '<div class="page-heading"><div><div class="eyebrow">Modular by design</div><h1>Sources</h1><p>Each source is an adapter with its own identity, catalogue and resolver.</p></div></div>' +
+  const repositories = state.importedRepositories.map((repository, index) => '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">GH</div><div><h3>' + escapeHTML(repository.name) + '</h3><p>' + escapeHTML(repository.fullName) + ' · ' + repository.modules.length + ' catalogue packages</p><div class="source-status">Repository catalogue imported · refreshed ' + escapeHTML(new Date(repository.importedAt).toLocaleString()) + '</div></div></div><button class="button small danger" data-action="remove-repository" data-index="' + index + '">Remove</button></div><div class="repo-module-list">' + repository.modules.map((module) => '<div class="repo-module"><div><strong>' + escapeHTML(module.name) + '</strong><div class="source-status">' + escapeHTML(module.presentation?.category || module.contentType || "Module") + (module.identityNumber || (isAniPmModule(module) ? 84 : null) ? ' · Identity #' + escapeHTML(module.identityNumber || 84) : '') + ' · ' + escapeHTML(module.version || "Unknown version") + ' · ' + escapeHTML(module.language || module.presentation?.language || "Language unspecified") + '</div><div class="source-status">' + (isAniPmModule(module) ? "AniPM #84 catalogue bridge · metadata supported" : "Synthetiq Player binary · not a Kairo web adapter") + '</div></div>' + (isAniPmModule(module) ? '<button class="button small ' + (state.enabledModules.includes("anipm-v1") ? "outline" : "") + '" data-action="toggle-module" data-module="kairo-kitsu-catalog-v1">' + (state.enabledModules.includes("anipm-v1") ? "Disable catalogue" : "Enable catalogue") + '</button>' : '') + '<a class="button small outline" href="' + escapeHTML(module.packageUrl) + '" target="_blank" rel="noopener noreferrer">View package ↗</a></div>').join("") + '</div></div>').join("");
+  const animeCatalog = '<div class="source-card"><div class="source-row"><div class="source-identity"><div class="source-mark">KA</div><div><h3>' + escapeHTML(kitsuAnimeCatalog.manifest.name) + '</h3><p>' + escapeHTML(kitsuAnimeCatalog.manifest.description) + '</p><div class="source-status">' + escapeHTML(kitsuAnimeCatalog.manifest.version) + ' · Built-in Kairo catalogue module · Kitsu API</div></div></div><button class="button small ' + (isAnimeCatalogEnabled() ? 'outline' : '') + '" data-action="toggle-module" data-module="kairo-kitsu-catalog-v1">' + (isAnimeCatalogEnabled() ? 'Disable catalogue' : 'Enable catalogue') + '</button></div></div>';
+  return '<div class="page-heading"><div><div class="eyebrow">Modular by design</div><h1>Sources</h1><p>Each source has a defined identity, capabilities and permissions.</p></div></div>' +
+    '<section class="section"><div class="section-head"><h2>Kairo catalogue modules</h2><span class="tag">Built in</span></div><div style="display:grid;gap:10px">' + animeCatalog + '</div></section>' +
     '<section class="section"><div class="section-head"><h2>Import a GitHub module repository</h2></div><div class="form-card"><h3>Repository URL</h3><p>Paste a public GitHub repository URL. Kairo will read its repository.json catalogue and list the published packages here.</p><label class="form-label" for="repository-url">GitHub repository</label><input class="text-input" id="repository-url" type="url" placeholder="https://github.com/owner/repository" value="https://github.com/kas021/Synthetiq-Modules"><div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="button small" data-action="import-repository">Import repository</button><span class="card-sub" style="margin:0">Catalogue import · package runtime compatibility is checked separately</span></div><div id="repository-feedback" aria-live="polite"></div></div></section>' +
     '<section class="section"><div class="section-head"><h2>Installed adapters</h2><span class="tag">' + registry.list().length + ' registered</span></div><div style="display:grid;gap:10px">' + builtIn + '</div></section>' +
     '<section class="section"><div class="section-head"><h2>Import module metadata</h2></div><div class="form-card"><h3>Inspect a Kairo manifest</h3><p>Paste a JSON manifest to validate and save its metadata. For safety, Kairo never executes JavaScript downloaded from a module or website. A compatible adapter must be reviewed and added to the app.</p>' +
@@ -401,10 +410,14 @@ app.addEventListener("click", async (event) => {
   if (action === "close-player") closePlayer();
   if (action === "toggle-module") {
     const id = button.dataset.module;
-    if (id === "anipm-v1") {
-      state.enabledModules = state.enabledModules.includes(id) ? state.enabledModules.filter((item) => item !== id) : [...state.enabledModules, id];
-      saveState(state); selectedAniPmAnime = null; anipmResults = []; anipmError = ""; render();
-      notify(state.enabledModules.includes(id) ? "AniPM #84 catalogue bridge enabled. Search anime in Discover." : "AniPM catalogue bridge disabled.");
+    if (id === "anipm-v1" || id === "kairo-kitsu-catalog-v1") {
+      const enabled = isAnimeCatalogEnabled();
+      state.enabledModules = state.enabledModules.filter((item) => item !== "anipm-v1" && item !== "kairo-kitsu-catalog-v1");
+      if (!enabled) state.enabledModules.push("kairo-kitsu-catalog-v1");
+      anipmSearchController?.abort(); anipmDetailController?.abort();
+      selectedAniPmAnime = null; anipmResults = []; anipmEpisodes = []; anipmWatchLinks = []; anipmError = "";
+      saveState(state); render();
+      notify(!enabled ? "Kitsu anime catalogue enabled. Search anime in Discover." : "Anime catalogue disabled.");
     }
   }
   if (action === "open-anipm-anime") openAniPmAnime(button.dataset.animeId);
@@ -459,66 +472,66 @@ app.addEventListener("change", (event) => {
   }
 });
 
-async function kitsuFetch(path) {
-  const response = await fetch("https://kitsu.io/api/edge" + path, { headers: { Accept: "application/vnd.api+json" } });
-  if (!response.ok) throw new Error("Anime catalogue returned HTTP " + response.status + ".");
-  return response.json();
-}
-
 async function searchAniPmCatalog(term) {
+  anipmSearchController?.abort();
+  const controller = new AbortController();
+  anipmSearchController = controller;
   anipmLoading = true; anipmError = ""; anipmResults = []; render();
   try {
-    const params = new URLSearchParams();
-    params.set("filter[text]", term);
-    params.set("page[limit]", "18");
-    params.set("sort", "-userCount");
-    const result = await kitsuFetch("/anime?" + params.toString());
-    anipmResults = (result.data || []).filter((item) => {
-      const rating = String(item.attributes?.ageRating || "").toUpperCase();
-      const guide = String(item.attributes?.ageRatingGuide || "").toLowerCase();
-      return !["R18", "R", "R+", "TV-MA", "MA"].includes(rating) && !guide.includes("mature") && item.attributes?.nsfw !== true;
-    });
+    anipmResults = await kitsuAnimeCatalog.search(term, { signal: controller.signal });
     if (!anipmResults.length) anipmError = "No suitable catalogue results were returned for that search.";
   } catch (error) {
-    anipmError = error.message || "Could not reach the anime catalogue.";
+    if (!controller.signal.aborted) anipmError = error.message || "Could not reach the anime catalogue.";
   } finally {
-    anipmLoading = false; render();
+    if (anipmSearchController === controller) {
+      anipmLoading = false; anipmSearchController = null; render();
+    }
   }
 }
 
 async function openAniPmAnime(id) {
-  if (!state.enabledModules.includes("anipm-v1")) return;
-  selectedAniPmAnime = anipmResults.find((item) => item.id === id) || null;
-  if (!selectedAniPmAnime) return;
-  anipmEpisodes = []; anipmEpisodeOffset = 0; anipmHasMoreEpisodes = false; anipmWatchLinks = []; anipmEpisodesLoading = true; render();
+  if (!isAnimeCatalogEnabled()) return;
+  const anime = anipmResults.find((item) => item.id === id) || null;
+  if (!anime) return;
+  anipmDetailController?.abort();
+  const controller = new AbortController();
+  anipmDetailController = controller;
+  selectedAniPmAnime = anime;
+  anipmEpisodes = []; anipmEpisodeOffset = 0; anipmHasMoreEpisodes = false; anipmWatchLinks = []; anipmEpisodesLoading = true; anipmError = ""; render();
   try {
-    const episodesResult = await kitsuFetch("/anime/" + encodeURIComponent(id) + "/episodes?page%5Blimit%5D=20&page%5Boffset%5D=0&sort=number");
-    anipmEpisodes = episodesResult.data || [];
-    anipmHasMoreEpisodes = Boolean(episodesResult.links?.next);
-    anipmEpisodeOffset = anipmEpisodes.length;
-    try {
-      const detailResult = await kitsuFetch("/anime/" + encodeURIComponent(id) + "?include=streamingLinks");
-      const included = detailResult.included || [];
-      anipmWatchLinks = included.filter((item) => item.type === "streamingLinks");
-    } catch {
-      anipmWatchLinks = [];
+    const [episodeResult, detailResult] = await Promise.allSettled([
+      kitsuAnimeCatalog.episodes(id, { offset: 0, signal: controller.signal }),
+      kitsuAnimeCatalog.details(id, { signal: controller.signal })
+    ]);
+    if (controller.signal.aborted || anipmDetailController !== controller) return;
+    if (episodeResult.status === "fulfilled") {
+      anipmEpisodes = episodeResult.value.items;
+      anipmEpisodeOffset = episodeResult.value.nextOffset;
+      anipmHasMoreEpisodes = episodeResult.value.hasMore;
+    } else {
+      throw episodeResult.reason;
+    }
+    if (detailResult.status === "fulfilled") {
+      selectedAniPmAnime = detailResult.value.anime;
+      anipmWatchLinks = detailResult.value.watchLinks;
     }
   } catch (error) {
-    anipmError = error.message || "Could not load this title's episode list.";
+    if (!controller.signal.aborted) anipmError = error.message || "Could not load this title's episode list.";
   } finally {
-    anipmEpisodesLoading = false; render();
+    if (anipmDetailController === controller) {
+      anipmEpisodesLoading = false; anipmDetailController = null; render();
+    }
   }
 }
 
 async function loadMoreAniPmEpisodes() {
   if (!selectedAniPmAnime || anipmEpisodesLoading || !anipmHasMoreEpisodes) return;
-  anipmEpisodesLoading = true; render();
+  anipmEpisodesLoading = true; anipmError = ""; render();
   try {
-    const result = await kitsuFetch("/anime/" + encodeURIComponent(selectedAniPmAnime.id) + "/episodes?page%5Blimit%5D=20&page%5Boffset%5D=" + anipmEpisodeOffset + "&sort=number");
-    const next = result.data || [];
-    anipmEpisodes = [...anipmEpisodes, ...next];
-    anipmEpisodeOffset += next.length;
-    anipmHasMoreEpisodes = Boolean(result.links?.next);
+    const result = await kitsuAnimeCatalog.episodes(selectedAniPmAnime.id, { offset: anipmEpisodeOffset });
+    anipmEpisodes = [...anipmEpisodes, ...result.items];
+    anipmEpisodeOffset = result.nextOffset;
+    anipmHasMoreEpisodes = result.hasMore;
   } catch (error) {
     anipmError = error.message || "Could not load more episodes.";
     notify(anipmError);
