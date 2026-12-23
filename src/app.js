@@ -8,6 +8,11 @@ const registry = new ModuleRegistry();
 registry.register(orbitModule);
 
 let state = loadState();
+if (!state.enabledModules.includes("kairo-kitsu-catalog-v1")) {
+  state.enabledModules = state.enabledModules.filter((id) => id !== "anipm-v1");
+  state.enabledModules.push("kairo-kitsu-catalog-v1");
+  saveState(state);
+}
 let page = "home";
 let query = "";
 let selectedSeries = null;
@@ -15,6 +20,8 @@ let currentPlayback = null;
 let localObjectUrl = null;
 let toastTimer = null;
 let anipmResults = [];
+let anipmBrowseOffset = 0;
+let anipmBrowseHasMore = true;
 let anipmLoading = false;
 let anipmError = "";
 let selectedAniPmAnime = null;
@@ -98,7 +105,9 @@ function renderHome() {
     '<section class="section"><div class="section-head"><div><h2>Continue watching</h2><p>Your progress, saved on this device.</p></div><button class="text-button" data-action="go-library">View library ↗</button></div>' +
     (continueCards ? '<div class="grid">' + continueCards + '</div>' : emptyState("◷", "Nothing in progress yet", "Start a demo episode or open a local video to try the player.", "Browse catalogue", "go-discover")) + '</section>' +
     '<section class="section"><div class="section-head"><div><h2>From your sources</h2><p>Available catalogue entries.</p></div><button class="text-button" data-action="go-discover">Discover all ↗</button></div>' +
-    (results.length ? '<div class="grid">' + results.map(mediaCard).join("") + '</div>' : emptyState("◈", "No active sources", "Enable a source to start browsing.", "Open sources", "go-sources")) + '</section>';
+    (results.length ? '<div class="grid">' + results.map(mediaCard).join("") + '</div>' : emptyState("◈", "No active sources", "Enable a source to start browsing.", "Open sources", "go-sources")) + '</section>' +
+    (isAnimeCatalogEnabled() ? '<section class="section anipm-section"><div class="section-head"><div><h2>Popular anime</h2><p>Preloaded from Kitsu · catalogue metadata</p></div><button class="text-button" data-action="go-discover">Browse all ↗</button></div>' +
+    (anipmLoading && !anipmResults.length ? '<div class="notice">Loading anime titles and covers…</div>' : (anipmResults.length ? '<div class="anime-results">' + anipmResults.slice(0,6).map((item) => { const image=item.attributes?.posterImage?.small || ""; const title=item.attributes?.canonicalTitle || item.attributes?.titles?.en || "Untitled anime"; return '<button class="anime-result" data-action="open-anipm-anime" data-anime-id="' + escapeHTML(item.id) + '">' + (image ? '<img src="' + escapeHTML(image) + '" alt="" loading="lazy">' : '<span class="anime-placeholder">K.</span>') + '<span class="anime-result-copy"><strong>' + escapeHTML(title) + '</strong><small>' + escapeHTML(item.attributes?.subtype || "Anime") + ' · ' + escapeHTML(item.attributes?.startDate?.slice(0,4) || "Year unknown") + '</small></span><span class="anime-result-arrow">↗</span></button>'; }).join("") + '</div>' : '<div class="notice">Anime catalogue is loading or unavailable. Open Discover to retry.</div>')) + '</section>' : '');
 }
 
 function renderAniPmResults() {
@@ -115,7 +124,8 @@ function renderAniPmResults() {
   return '<section class="section anipm-section"><div class="section-head"><div><h2>Kitsu Anime Catalogue</h2><p>Kairo catalogue module · metadata only</p></div><span class="tag">Enabled</span></div>' +
     (anipmLoading ? '<div class="notice">Searching the anime catalogue…</div>' : '') +
     (anipmError ? '<div class="notice error">' + escapeHTML(anipmError) + '</div>' : '') +
-    (cards ? '<div class="anime-results">' + cards + '</div>' : (!anipmLoading && query ? '<div class="notice">No matching titles found. Try another search.</div>' : '<div class="notice">Search above to find anime titles and open their episode lists.</div>')) +
+    (cards ? '<div class="anime-results">' + cards + '</div>' : (!anipmLoading && query ? '<div class="notice">No matching titles found. Try another search.</div>' : '<div class="notice">Loading popular anime catalogue…</div>')) +
+    (!query && anipmBrowseHasMore ? '<button class="button small outline" data-action="load-more-anime" style="margin-top:14px">Load more anime</button>' : '') +
     '</section>';
 }
 
@@ -423,6 +433,7 @@ app.addEventListener("click", async (event) => {
   if (action === "open-anipm-anime") openAniPmAnime(button.dataset.animeId);
   if (action === "back-anipm") { selectedAniPmAnime = null; anipmEpisodes = []; anipmWatchLinks = []; render(); }
   if (action === "load-more-anipm-episodes") loadMoreAniPmEpisodes();
+  if (action === "load-more-anime") loadPopularAnime(false);
   if (action === "toggle-source") {
     const id = button.dataset.source;
     state.disabledSources = state.disabledSources.includes(id) ? state.disabledSources.filter((item) => item !== id) : [...state.disabledSources, id];
@@ -458,6 +469,7 @@ app.addEventListener("submit", (event) => {
     selectedAniPmAnime = null;
     render();
     if (isAnimeCatalogEnabled() && query) searchAniPmCatalog(query);
+    else if (isAnimeCatalogEnabled()) loadPopularAnime(true);
   }
 });
 
@@ -471,6 +483,24 @@ app.addEventListener("change", (event) => {
     render();
   }
 });
+
+async function loadPopularAnime(reset = false) {
+  if (!isAnimeCatalogEnabled() || anipmLoading) return;
+  if (reset) { anipmResults = []; anipmBrowseOffset = 0; anipmBrowseHasMore = true; }
+  if (!anipmBrowseHasMore && !reset) return;
+  anipmLoading = true; anipmError = ""; render();
+  try {
+    const result = await kitsuAnimeCatalog.browse({ offset: anipmBrowseOffset });
+    anipmResults = reset ? result.items : [...anipmResults, ...result.items];
+    anipmBrowseOffset = result.nextOffset;
+    anipmBrowseHasMore = result.hasMore;
+    if (!anipmResults.length) anipmError = "The catalogue did not return any titles.";
+  } catch (error) {
+    anipmError = error.message || "Could not load popular anime.";
+  } finally {
+    anipmLoading = false; render();
+  }
+}
 
 async function searchAniPmCatalog(term) {
   anipmDetailController?.abort();
@@ -634,3 +664,4 @@ document.addEventListener("keydown", (event) => {
 });
 
 render();
+if (isAnimeCatalogEnabled()) loadPopularAnime(true);
