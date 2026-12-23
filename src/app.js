@@ -142,9 +142,10 @@ function saveAnimeStream(animeId, episodeId, url) {
   const attrs = selectedAniPmAnime.attributes || {};
   const title = attrs.canonicalTitle || attrs.titles?.en || "Anime";
   const episodes = anipmEpisodes.map((episode) => {
-    const a = episode.attributes || {};
-    const savedStream = getAnimeStream(selectedAniPmAnime.id, episode.id);
-    return '<div class="episode-row"><div class="episode-meta"><div class="episode-number">EPISODE ' + escapeHTML(a.number ?? a.relativeNumber ?? "—") + (a.seasonNumber ? ' · SEASON ' + escapeHTML(a.seasonNumber) : '') + '</div><div class="episode-name">' + escapeHTML(a.canonicalTitle || a.titles?.en || "Episode") + '</div><div class="source-status">' + escapeHTML(a.airDate || "Air date unavailable") + (a.length ? ' · ' + escapeHTML(a.length) + ' min' : '') + '</div></div><div class="episode-side"><span class="tag">' + (savedStream ? 'Stream ready' : 'No stream') + '</span><button class="button small outline" data-action="set-anime-stream" data-episode-id="' + escapeHTML(episode.id) + '">' + (savedStream ? 'Change source' : 'Add stream') + '</button>' + (savedStream ? '<button class="button small" data-action="play-anime-episode" data-episode-id="' + escapeHTML(episode.id) + '">▶ Play</button>' : '') + '</div></div>';
+    const a = episode.attributes || {}, available = a.available || {}, embed = a.embed || {};
+    const buttons = (available.sub && embed.sub ? '<button class="button small" data-action="play-anime-episode" data-language="sub" data-episode-id="' + escapeHTML(episode.id) + '">▶ Sub</button>' : '') +
+      (available.dub && embed.dub ? '<button class="button small outline" data-action="play-anime-episode" data-language="dub" data-episode-id="' + escapeHTML(episode.id) + '">Dub</button>' : '');
+    return '<div class="episode-row"><div class="episode-meta"><div class="episode-number">EPISODE ' + escapeHTML(a.number ?? "—") + '</div><div class="episode-name">' + escapeHTML(a.canonicalTitle || "Episode") + '</div><div class="source-status">' + (a.length ? escapeHTML(a.length) + ' min' : 'Runtime unavailable') + '</div></div><div class="episode-side">' + (buttons || '<span class="tag">Not available</span>') + '</div></div>';
   }).join("");
   const links = anipmWatchLinks.map((link) => {
     const a = link.attributes || {};
@@ -155,15 +156,15 @@ function saveAnimeStream(animeId, episodeId, url) {
   }).join("");
   const poster = attrs.posterImage?.large || attrs.posterImage?.medium || "";
   const safePoster = /^https:\/\/media\.kitsu\.io\//i.test(poster) ? poster : "";
-  return '<section class="section anipm-section"><div class="section-head"><button class="text-button" data-action="back-anipm">← Back to results</button><span class="tag">Kitsu Catalogue</span></div>' +
+  return '<section class="section anipm-section"><div class="section-head"><button class="text-button" data-action="back-anipm">← Back to results</button><span class="tag">AniPM · LIVE PLAYER</span></div>' +
     '<div class="anipm-detail">' + (safePoster ? '<img src="' + escapeHTML(safePoster) + '" alt="" loading="lazy">' : '') +
-    '<div><div class="eyebrow">Kitsu catalogue · public metadata</div><h2>' + escapeHTML(title) + '</h2><p>' + escapeHTML(attrs.synopsis || attrs.description || "No synopsis is available.") + '</p><div class="source-status">' + escapeHTML(attrs.ageRating || "Unrated") + ' · ' + escapeHTML(attrs.subtype || "Anime") + ' · ' + escapeHTML(attrs.episodeCount || "Unknown") + ' episodes</div></div></div>' +
-    '<div class="section-head" style="margin-top:22px"><div><h2>Episodes</h2><p>Connect a direct, authorized video URL to an episode, then play it in Kairo.</p></div></div>' +
+    '<div><div class="eyebrow">AniPM catalogue · integrated playback</div><h2>' + escapeHTML(title) + '</h2><p>' + escapeHTML(attrs.synopsis || attrs.description || "No synopsis is available.") + '</p><div class="source-status">' + escapeHTML(attrs.ageRating || "Unrated") + ' · ' + escapeHTML(attrs.subtype || "Anime") + ' · ' + escapeHTML(attrs.episodeCount || "Unknown") + ' episodes</div></div></div>' +
+    '<div class="section-head" style="margin-top:22px"><div><h2>Episodes</h2><p>Play available episodes instantly in Kairo. Subtitles, quality, Sub/Dub and auto-next are built into the player.</p></div></div>' +
     (anipmError ? '<div class="notice error">' + escapeHTML(anipmError) + '</div>' : '') +
     (anipmEpisodesLoading ? '<div class="notice">Loading episodes…</div>' : '') +
     (episodes ? '<div class="episode-list">' + episodes + '</div>' : '<div class="notice">No episode entries are currently listed for this title.</div>') +
     (anipmHasMoreEpisodes ? '<button class="button small outline" data-action="load-more-anipm-episodes" style="margin-top:12px">Load more episodes</button>' : '') +
-    '<div class="section-head" style="margin-top:24px"><div><h2>Watch options</h2><p>Open a streaming service and search this title. Availability depends on your region and subscription.</p></div></div><div class="provider-links">' + (links || animeServiceLinks(title).map((service) => '<a class="button small outline" href="' + escapeHTML(service.url) + '" target="_blank" rel="noopener noreferrer">Find on ' + escapeHTML(service.name) + ' ↗</a>').join("")) + '</div><div class="notice" style="margin-top:14px">Kairo plays direct HTTPS MP4, WebM and HLS URLs in its built-in player. Add only streams you are authorized to access. Provider pages and DRM-protected streams are not direct media URLs.</div>' +
+    '<div class="section-head" style="margin-top:24px"><div><h2>Watch options</h2><p>Open a streaming service and search this title. Availability depends on your region and subscription.</p></div></div><div class="provider-links">' + (links || animeServiceLinks(title).map((service) => '<a class="button small outline" href="' + escapeHTML(service.url) + '" target="_blank" rel="noopener noreferrer">Find on ' + escapeHTML(service.name) + ' ↗</a>').join("")) + '</div><div class="notice" style="margin-top:14px">Playback is provided by AniPM’s official embedded player. Availability varies by title and episode.</div>' +
     '</section>';
 }
 
@@ -262,7 +263,10 @@ function renderSettings() {
 function renderPlayer() {
   if (!currentPlayback) return "";
   const item = currentPlayback;
-  return '<div class="player-backdrop" role="dialog" aria-modal="true" aria-label="Video player"><div class="player-window"><div class="player-top"><div><div class="player-title">' + escapeHTML(item.title) + '</div><div class="player-caption">' + escapeHTML(item.subtitle || "Local video") + '</div></div><button class="player-close" data-action="close-player" aria-label="Close player">✕</button></div><div class="video-stage"><video id="kairo-video" controls playsinline preload="metadata" crossorigin="anonymous"></video></div><div class="player-controls"><span class="player-caption">' + escapeHTML(item.mediaNote || "Playing from a local file on this device.") + '</span><label for="playback-speed">Speed<select id="playback-speed"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label></div></div></div>';
+  const media = item.embed
+    ? '<iframe src="' + escapeHTML(item.embed) + '" title="' + escapeHTML(item.title) + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; screen-wake-lock" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;aspect-ratio:16/9;border:0;background:#08080b"></iframe>'
+    : '<video id="kairo-video" controls playsinline preload="metadata" crossorigin="anonymous"></video>';
+  return '<div class="player-backdrop" role="dialog" aria-modal="true" aria-label="Video player"><div class="player-window"><div class="player-top"><div><div class="player-title">' + escapeHTML(item.title) + '</div><div class="player-caption">' + escapeHTML(item.subtitle || "Local video") + '</div></div><button class="player-close" data-action="close-player" aria-label="Close player">✕</button></div><div class="video-stage">' + media + '</div>' + (item.embed ? '<div class="player-controls"><span class="player-caption">' + escapeHTML(item.mediaNote) + '</span><span class="player-caption">Subtitles · Quality · Auto-next inside player</span></div>' : '<div class="player-controls"><span class="player-caption">' + escapeHTML(item.mediaNote || "Playing from a local file on this device.") + '</span><label for="playback-speed">Speed<select id="playback-speed"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label></div>') + '</div></div>';
 }
 
 function render() {
@@ -316,7 +320,7 @@ async function startPlayback(sourceId, seriesId, episodeId, edition = "Original"
 
 function mountPlayer() {
   const video = document.querySelector("#kairo-video");
-  if (!video || !currentPlayback) return;
+  if (!video || !currentPlayback || currentPlayback.embed) return;
   const playback = currentPlayback;
   video.src = playback.url;
   (playback.subtitles || []).forEach((track, index) => {
@@ -443,11 +447,12 @@ app.addEventListener("click", async (event) => {
   if (action === "play-anime-episode") {
     const episode = anipmEpisodes.find((item) => item.id === button.dataset.episodeId);
     if (!episode || !selectedAniPmAnime) return;
+    const a = episode.attributes || {}, language = button.dataset.language === "dub" ? "dub" : "sub";
+    const embed = a.embed?.[language];
+    if (!embed) { notify("That audio version is not available for this episode."); return; }
     try {
-      const stream = resolveAnimeEpisodeStream(getAnimeStream(selectedAniPmAnime.id, episode.id));
-      const a = episode.attributes || {};
-      const title = selectedAniPmAnime.attributes?.canonicalTitle || "Anime";
-      currentPlayback = { title: title + " · Episode " + (a.number ?? a.relativeNumber ?? ""), subtitle: a.canonicalTitle || a.titles?.en || "Episode", mediaNote: stream.mediaNote, url: stream.url, subtitles: [], local: false, sourceId: "kairo-anime-direct", seriesId: selectedAniPmAnime.id, episodeId: episode.id, edition: "Original" };
+      const player = resolveAnimeEpisodeStream(embed), title = selectedAniPmAnime.attributes?.canonicalTitle || "Anime";
+      currentPlayback = { title: title + " · Episode " + a.number, subtitle: language.toUpperCase() + " · " + (a.canonicalTitle || "Episode"), mediaNote: player.mediaNote, embed: player.url + "?autoplay=0&autonext=1&autoskip=1&episodes=1&api=1", local: false, sourceId: "kairo-anipm", seriesId: selectedAniPmAnime.id, episodeId: episode.id, edition: language.toUpperCase() };
       render();
     } catch (error) { notify(error.message); }
   }
