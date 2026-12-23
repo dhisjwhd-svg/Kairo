@@ -65,3 +65,8 @@ body{background:#fff;color:#202027}
 .notice{background:#f7f7f8;color:#777}
 @media(max-width:900px){.anime-results{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.catalog-page{padding:22px 17px 50px}.catalog-header{padding-bottom:18px}.catalog-intro{padding:54px 0 28px}.anime-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.anime-result{grid-template-columns:64px minmax(0,1fr);gap:9px;padding:8px}.anime-result img,.anime-placeholder{width:64px;height:88px}.anime-result-copy strong{font-size:11px}}
+
+/* Responsive anime episode playback controls */
+.episode-side{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.episode-row{gap:12px}.episode-meta{flex:1}.episode-side .button{white-space:nowrap}
+@media(max-width:560px){.episode-row{align-items:flex-start;flex-direction:column}.episode-side{width:100%}.episode-side .tag{margin-right:auto}}
