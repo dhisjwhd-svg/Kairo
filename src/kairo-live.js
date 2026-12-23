@@ -29,9 +29,10 @@ async function resolveStream(index,language){
  const r=await fetch(endpoint,{headers:{Accept:"application/json"}});
  if(!r.ok)throw Error("Anikoto stream resolver returned HTTP "+r.status+".");
  const data=await r.json();
- const stream=data.hlsProxyUrl||data.m3u8||data.url||data.streams?.[0]?.url||data.streams?.[0]?.file;
- if(!stream)throw Error(data.error||"The resolver did not return a playable HLS/MP4 stream.");
- return {url:stream,subtitles:data.subtitles||data.tracks||[],mode:data.playbackMode||"hls"};
+ const slot=language==="dub"?data.sdub:data.ssub;
+ const stream=slot?.streams?.[0]?.url||data.hlsProxyUrl||data.m3u8||data.url||data.streams?.[0]?.url||data.streams?.[0]?.file;
+ if(!stream)throw Error(data.error||"Anivexa returned no stream for "+language+".");
+ return {url:stream,referer:slot?.streams?.[0]?.referer,subtitles:slot?.subtitles||data.subtitles||data.tracks||[],mode:"hls"};
 }
 async function playEpisode(index,language){
  const ep=state.episodes[index];if(!ep)return;
