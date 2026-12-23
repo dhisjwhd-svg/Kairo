@@ -1,7 +1,7 @@
 import { ModuleRegistry } from "./core/registry.js";
 import { loadState, saveState, toggleFavourite, writeProgress, isFavourite } from "./core/storage.js";
 import { orbitModule } from "./modules/orbit.js";
-import { kitsuAnimeCatalog } from "./modules/kitsu-anime-catalog.js";
+import { kitsuAnimeCatalog, resolveAnimeEpisodeStream } from "./modules/kitsu-anime-catalog.js";
 
 const app = document.querySelector("#app");
 const registry = new ModuleRegistry();
@@ -129,13 +129,22 @@ function renderAniPmResults() {
     '</section>';
 }
 
-function renderAniPmDetails() {
+
+function getAnimeStream(animeId, episodeId) {
+  try { const all = JSON.parse(localStorage.getItem("kairo.anime.streams.v1") || "{}"); return typeof all[animeId + ":" + episodeId] === "string" ? all[animeId + ":" + episodeId] : ""; } catch { return ""; }
+}
+function saveAnimeStream(animeId, episodeId, url) {
+  let all = {}; try { all = JSON.parse(localStorage.getItem("kairo.anime.streams.v1") || "{}"); } catch {}
+  all[animeId + ":" + episodeId] = url; localStorage.setItem("kairo.anime.streams.v1", JSON.stringify(all));
+}
+\nfunction renderAniPmDetails() {
   if (!selectedAniPmAnime) return "";
   const attrs = selectedAniPmAnime.attributes || {};
   const title = attrs.canonicalTitle || attrs.titles?.en || "Anime";
   const episodes = anipmEpisodes.map((episode) => {
     const a = episode.attributes || {};
-    return '<div class="episode-row"><div class="episode-meta"><div class="episode-number">EPISODE ' + escapeHTML(a.number ?? a.relativeNumber ?? "—") + (a.seasonNumber ? ' · SEASON ' + escapeHTML(a.seasonNumber) : '') + '</div><div class="episode-name">' + escapeHTML(a.canonicalTitle || a.titles?.en || "Episode") + '</div><div class="source-status">' + escapeHTML(a.airDate || "Air date unavailable") + (a.length ? ' · ' + escapeHTML(a.length) + ' min' : '') + '</div></div><span class="tag">Episode info</span></div>';
+    const savedStream = getAnimeStream(selectedAniPmAnime.id, episode.id);
+    return '<div class="episode-row"><div class="episode-meta"><div class="episode-number">EPISODE ' + escapeHTML(a.number ?? a.relativeNumber ?? "—") + (a.seasonNumber ? ' · SEASON ' + escapeHTML(a.seasonNumber) : '') + '</div><div class="episode-name">' + escapeHTML(a.canonicalTitle || a.titles?.en || "Episode") + '</div><div class="source-status">' + escapeHTML(a.airDate || "Air date unavailable") + (a.length ? ' · ' + escapeHTML(a.length) + ' min' : '') + '</div></div><div class="episode-side"><span class="tag">' + (savedStream ? 'Stream ready' : 'No stream') + '</span><button class="button small outline" data-action="set-anime-stream" data-episode-id="' + escapeHTML(episode.id) + '">' + (savedStream ? 'Change source' : 'Add stream') + '</button>' + (savedStream ? '<button class="button small" data-action="play-anime-episode" data-episode-id="' + escapeHTML(episode.id) + '">▶ Play</button>' : '') + '</div></div>';
   }).join("");
   const links = anipmWatchLinks.map((link) => {
     const a = link.attributes || {};
@@ -149,12 +158,12 @@ function renderAniPmDetails() {
   return '<section class="section anipm-section"><div class="section-head"><button class="text-button" data-action="back-anipm">← Back to results</button><span class="tag">Kitsu Catalogue</span></div>' +
     '<div class="anipm-detail">' + (safePoster ? '<img src="' + escapeHTML(safePoster) + '" alt="" loading="lazy">' : '') +
     '<div><div class="eyebrow">Kitsu catalogue · public metadata</div><h2>' + escapeHTML(title) + '</h2><p>' + escapeHTML(attrs.synopsis || attrs.description || "No synopsis is available.") + '</p><div class="source-status">' + escapeHTML(attrs.ageRating || "Unrated") + ' · ' + escapeHTML(attrs.subtype || "Anime") + ' · ' + escapeHTML(attrs.episodeCount || "Unknown") + ' episodes</div></div></div>' +
-    '<div class="section-head" style="margin-top:22px"><div><h2>Episodes</h2><p>Episode names and release information from Kitsu.</p></div></div>' +
+    '<div class="section-head" style="margin-top:22px"><div><h2>Episodes</h2><p>Connect a direct, authorized video URL to an episode, then play it in Kairo.</p></div></div>' +
     (anipmError ? '<div class="notice error">' + escapeHTML(anipmError) + '</div>' : '') +
     (anipmEpisodesLoading ? '<div class="notice">Loading episodes…</div>' : '') +
     (episodes ? '<div class="episode-list">' + episodes + '</div>' : '<div class="notice">No episode entries are currently listed for this title.</div>') +
     (anipmHasMoreEpisodes ? '<button class="button small outline" data-action="load-more-anipm-episodes" style="margin-top:12px">Load more episodes</button>' : '') +
-    '<div class="section-head" style="margin-top:24px"><div><h2>Watch options</h2><p>Open a streaming service and search this title. Availability depends on your region and subscription.</p></div></div><div class="provider-links">' + (links || animeServiceLinks(title).map((service) => '<a class="button small outline" href="' + escapeHTML(service.url) + '" target="_blank" rel="noopener noreferrer">Find on ' + escapeHTML(service.name) + ' ↗</a>').join("")) + '</div><div class="notice" style="margin-top:14px">These buttons open official service search pages. Kairo cannot play Synthetiq's native package files as browser video; direct in-player streaming requires an authorized browser-compatible provider.</div>' +
+    '<div class="section-head" style="margin-top:24px"><div><h2>Watch options</h2><p>Open a streaming service and search this title. Availability depends on your region and subscription.</p></div></div><div class="provider-links">' + (links || animeServiceLinks(title).map((service) => '<a class="button small outline" href="' + escapeHTML(service.url) + '" target="_blank" rel="noopener noreferrer">Find on ' + escapeHTML(service.name) + ' ↗</a>').join("")) + '</div><div class="notice" style="margin-top:14px">Kairo plays direct HTTPS MP4, WebM and HLS URLs in its built-in player. Add only streams you are authorized to access. Provider pages and DRM-protected streams are not direct media URLs.</div>' +
     '</section>';
 }
 
@@ -421,6 +430,26 @@ app.addEventListener("click", async (event) => {
       if (!enabled) loadPopularAnime(true);
       notify(!enabled ? "Kitsu anime catalogue enabled. Popular anime are loading." : "Anime catalogue disabled.");
     }
+  }
+
+  if (action === "set-anime-stream") {
+    const episode = anipmEpisodes.find((item) => item.id === button.dataset.episodeId);
+    if (!episode || !selectedAniPmAnime) return;
+    const value = prompt("Paste a direct HTTPS MP4, WebM or HLS (.m3u8) URL you are authorized to watch:", getAnimeStream(selectedAniPmAnime.id, episode.id));
+    if (value === null) return;
+    try { const stream = resolveAnimeEpisodeStream(value); saveAnimeStream(selectedAniPmAnime.id, episode.id, stream.url); render(); notify("Episode source saved on this device."); }
+    catch (error) { notify(error.message); }
+  }
+  if (action === "play-anime-episode") {
+    const episode = anipmEpisodes.find((item) => item.id === button.dataset.episodeId);
+    if (!episode || !selectedAniPmAnime) return;
+    try {
+      const stream = resolveAnimeEpisodeStream(getAnimeStream(selectedAniPmAnime.id, episode.id));
+      const a = episode.attributes || {};
+      const title = selectedAniPmAnime.attributes?.canonicalTitle || "Anime";
+      currentPlayback = { title: title + " · Episode " + (a.number ?? a.relativeNumber ?? ""), subtitle: a.canonicalTitle || a.titles?.en || "Episode", mediaNote: stream.mediaNote, url: stream.url, subtitles: [], local: true };
+      render();
+    } catch (error) { notify(error.message); }
   }
   if (action === "open-anipm-anime") openAniPmAnime(button.dataset.animeId);
   if (action === "back-anipm") { selectedAniPmAnime = null; anipmEpisodes = []; anipmWatchLinks = []; render(); }
