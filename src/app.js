@@ -106,7 +106,7 @@ function renderHome() {
     (continueCards ? '<div class="grid">' + continueCards + '</div>' : emptyState("◷", "Nothing in progress yet", "Start a demo episode or open a local video to try the player.", "Browse catalogue", "go-discover")) + '</section>' +
     '<section class="section"><div class="section-head"><div><h2>From your sources</h2><p>Available catalogue entries.</p></div><button class="text-button" data-action="go-discover">Discover all ↗</button></div>' +
     (results.length ? '<div class="grid">' + results.map(mediaCard).join("") + '</div>' : emptyState("◈", "No active sources", "Enable a source to start browsing.", "Open sources", "go-sources")) + '</section>' +
-    (isAnimeCatalogEnabled() ? '<section class="section anipm-section"><div class="section-head"><div><h2>Popular anime</h2><p>Preloaded from Kitsu · catalogue metadata</p></div><button class="text-button" data-action="go-discover">Browse all ↗</button></div>' +
+    (isAnimeCatalogEnabled() ? '<section class="section anipm-section"><div class="section-head"><div><h2>Popular anime</h2><p>Fresh titles from AnikotoTV</p></div><button class="text-button" data-action="go-discover">Browse all ↗</button></div>' +
     (anipmLoading && !anipmResults.length ? '<div class="notice">Loading anime titles and covers…</div>' : (anipmResults.length ? '<div class="anime-results">' + anipmResults.slice(0,6).map((item) => { const image=item.attributes?.posterImage?.small || ""; const title=item.attributes?.canonicalTitle || item.attributes?.titles?.en || "Untitled anime"; return '<button class="anime-result" data-action="open-anipm-anime" data-anime-id="' + escapeHTML(item.id) + '">' + (image ? '<img src="' + escapeHTML(image) + '" alt="" loading="lazy">' : '<span class="anime-placeholder">K.</span>') + '<span class="anime-result-copy"><strong>' + escapeHTML(title) + '</strong><small>' + escapeHTML(item.attributes?.subtype || "Anime") + ' · ' + escapeHTML(item.attributes?.startDate?.slice(0,4) || "Year unknown") + '</small></span><span class="anime-result-arrow">↗</span></button>'; }).join("") + '</div>' : '<div class="notice">Anime catalogue is loading or unavailable. Open Discover to retry.</div>')) + '</section>' : '');
 }
 
@@ -114,14 +114,14 @@ function renderAniPmResults() {
   if (!isAnimeCatalogEnabled()) return "";
   const cards = anipmResults.map((item) => {
     const image = item.attributes?.posterImage?.small || item.attributes?.posterImage?.medium || "";
-    const safeImage = /^https:\/\/media\.kitsu\.io\//i.test(image) ? image : "";
+    const safeImage = (() => { try { const u = new URL(image); return u.protocol === "https:" ? u.href : ""; } catch { return ""; } })();
     const title = item.attributes?.canonicalTitle || item.attributes?.titles?.en || "Untitled anime";
     const rating = item.attributes?.ageRating || "Unrated";
     return '<button class="anime-result" data-action="open-anipm-anime" data-anime-id="' + escapeHTML(item.id) + '">' +
       (safeImage ? '<img src="' + escapeHTML(safeImage) + '" alt="" loading="lazy">' : '<span class="anime-placeholder">K.</span>') +
       '<span class="anime-result-copy"><strong>' + escapeHTML(title) + '</strong><small>' + escapeHTML(item.attributes?.subtype || "Anime") + ' · ' + escapeHTML(item.attributes?.startDate?.slice(0, 4) || "Year unknown") + ' · ' + escapeHTML(rating) + '</small><small>' + escapeHTML(item.attributes?.episodeCount ? item.attributes.episodeCount + " episodes" : "Episode count unavailable") + '</small></span><span class="anime-result-arrow">↗</span></button>';
   }).join("");
-  return '<section class="section anipm-section"><div class="section-head"><div><h2>AniPM Anime & Player</h2><p>Kairo catalogue module · metadata only</p></div><span class="tag">Enabled</span></div>' +
+  return '<section class="section anipm-section"><div class="section-head"><div><h2>AnikotoTV Anime & Player</h2><p>AnikotoTV live catalogue · MegaPlay playback</p></div><span class="tag">Enabled</span></div>' +
     (anipmLoading ? '<div class="notice">Searching the anime catalogue…</div>' : '') +
     (anipmError ? '<div class="notice error">' + escapeHTML(anipmError) + '</div>' : '') +
     (cards ? '<div class="anime-results">' + cards + '</div>' : (!anipmLoading && query ? '<div class="notice">No matching titles found. Try another search.</div>' : '<div class="notice">Loading popular anime catalogue…</div>')) +
@@ -155,16 +155,16 @@ function saveAnimeStream(animeId, episodeId, url) {
     return '<a class="button small outline" href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(a.siteName || a.name || "Official streaming service") + ' ↗</a>';
   }).join("");
   const poster = attrs.posterImage?.large || attrs.posterImage?.medium || "";
-  const safePoster = /^https:\/\/ani\.pm\//i.test(poster) ? poster : "";
-  return '<section class="section anipm-section"><div class="section-head"><button class="text-button" data-action="back-anipm">← Back to results</button><span class="tag">AniPM · LIVE PLAYER</span></div>' +
+  const safePoster = (() => { try { const u = new URL(poster); return u.protocol === "https:" ? u.href : ""; } catch { return ""; } })();
+  return '<section class="section anipm-section"><div class="section-head"><button class="text-button" data-action="back-anipm">← Back to results</button><span class="tag">ANIKOTOTV · LIVE PLAYER</span></div>' +
     '<div class="anipm-detail">' + (safePoster ? '<img src="' + escapeHTML(safePoster) + '" alt="" loading="lazy">' : '') +
-    '<div><div class="eyebrow">AniPM catalogue · integrated playback</div><h2>' + escapeHTML(title) + '</h2><p>' + escapeHTML(attrs.synopsis || attrs.description || "No synopsis is available.") + '</p><div class="source-status">' + escapeHTML(attrs.ageRating || "Unrated") + ' · ' + escapeHTML(attrs.subtype || "Anime") + ' · ' + escapeHTML(attrs.episodeCount || "Unknown") + ' episodes</div></div></div>' +
+    '<div><div class="eyebrow">AnikotoTV catalogue · integrated playback</div><h2>' + escapeHTML(title) + '</h2><p>' + escapeHTML(attrs.synopsis || attrs.description || "No synopsis is available.") + '</p><div class="source-status">' + escapeHTML(attrs.ageRating || "Unrated") + ' · ' + escapeHTML(attrs.subtype || "Anime") + ' · ' + escapeHTML(attrs.episodeCount || "Unknown") + ' episodes</div></div></div>' +
     '<div class="section-head" style="margin-top:22px"><div><h2>Episodes</h2><p>Play available episodes instantly in Kairo. Subtitles, quality, Sub/Dub and auto-next are built into the player.</p></div></div>' +
     (anipmError ? '<div class="notice error">' + escapeHTML(anipmError) + '</div>' : '') +
     (anipmEpisodesLoading ? '<div class="notice">Loading episodes…</div>' : '') +
     (episodes ? '<div class="episode-list">' + episodes + '</div>' : '<div class="notice">No episode entries are currently listed for this title.</div>') +
     (anipmHasMoreEpisodes ? '<button class="button small outline" data-action="load-more-anipm-episodes" style="margin-top:12px">Load more episodes</button>' : '') +
-    '<div class="section-head" style="margin-top:24px"><div><h2>Watch options</h2><p>Open a streaming service and search this title. Availability depends on your region and subscription.</p></div></div><div class="provider-links">' + (links || animeServiceLinks(title).map((service) => '<a class="button small outline" href="' + escapeHTML(service.url) + '" target="_blank" rel="noopener noreferrer">Find on ' + escapeHTML(service.name) + ' ↗</a>').join("")) + '</div><div class="notice" style="margin-top:14px">Playback is provided by AniPM’s official embedded player. Availability varies by title and episode.</div>' +
+    '<div class="section-head" style="margin-top:24px"><div><h2>Watch options</h2><p>Open a streaming service and search this title. Availability depends on your region and subscription.</p></div></div><div class="provider-links">' + (links || animeServiceLinks(title).map((service) => '<a class="button small outline" href="' + escapeHTML(service.url) + '" target="_blank" rel="noopener noreferrer">Find on ' + escapeHTML(service.name) + ' ↗</a>').join("")) + '</div><div class="notice" style="margin-top:14px">Playback is provided by AnikotoTV’s MegaPlay embedded player. Availability varies by title and episode.</div>' +
     '</section>';
 }
 
@@ -432,7 +432,7 @@ app.addEventListener("click", async (event) => {
       selectedAniPmAnime = null; anipmResults = []; anipmEpisodes = []; anipmWatchLinks = []; anipmError = "";
       saveState(state); render();
       if (!enabled) loadPopularAnime(true);
-      notify(!enabled ? "Kitsu anime catalogue enabled. Popular anime are loading." : "Anime catalogue disabled.");
+      notify(!enabled ? "AnikotoTV catalogue enabled. Recent anime are loading." : "Anime catalogue disabled.");
     }
   }
 
@@ -445,7 +445,7 @@ app.addEventListener("click", async (event) => {
     if (!embed) { notify("That audio version is not available for this episode."); return; }
     try {
       const player = resolveAnimeEpisodeStream(embed), title = selectedAniPmAnime.attributes?.canonicalTitle || "Anime";
-      currentPlayback = { title: title + " · Episode " + a.number, subtitle: language.toUpperCase() + " · " + (a.canonicalTitle || "Episode"), mediaNote: player.mediaNote, embed: player.url + "?autoplay=0&autonext=1&autoskip=1&episodes=1&api=1", local: false, sourceId: "kairo-anipm", seriesId: selectedAniPmAnime.id, episodeId: episode.id, edition: language.toUpperCase() };
+      currentPlayback = { title: title + " · Episode " + a.number, subtitle: language.toUpperCase() + " · " + (a.canonicalTitle || "Episode"), mediaNote: player.mediaNote, embed: player.url, local: false, sourceId: "kairo-anikoto", seriesId: selectedAniPmAnime.id, episodeId: episode.id, edition: language.toUpperCase() };
       render();
     } catch (error) { notify(error.message); }
   }
