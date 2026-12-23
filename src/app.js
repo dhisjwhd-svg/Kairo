@@ -257,19 +257,10 @@ function renderPlayer() {
 }
 
 function render() {
-  const pageTitle = navItems.find((item) => item.id === page)?.label || (page === "details" ? "Details" : "Kairo");
-  let screen = "";
-  if (page === "home") screen = renderHome();
-  if (page === "discover") screen = renderDiscover();
-  if (page === "details") screen = renderDetails();
-  if (page === "library") screen = renderLibrary();
-  if (page === "sources") screen = renderSources();
-  if (page === "settings") screen = renderSettings();
-
-  app.innerHTML = '<div class="layout"><aside class="sidebar"><a class="brand" href="./" aria-label="Kairo home"><span class="brand-mark">k.</span><span><span class="brand-name">KAIRO</span><span class="brand-sub">YOUR WATCH SPACE</span></span></a><div class="nav-label">Workspace</div><nav class="nav-list" aria-label="Main navigation">' +
-    navItems.map((item) => '<button class="nav-item ' + (page === item.id ? "active" : "") + '" data-action="navigate" data-page="' + item.id + '" ' + (page === item.id ? 'aria-current="page"' : "") + '><span class="nav-icon">' + item.icon + '</span><span>' + item.label + '</span></button>').join("") +
-    '</nav><div class="sidebar-bottom"><div class="profile-chip"><div class="profile-avatar">G</div><div><div class="profile-name">Guest profile</div><div class="profile-type">Saved on this device</div></div></div></div></aside>' +
-    '<main class="main"><header class="topbar"><div><div class="eyebrow">Personal media library</div><div class="top-title">' + escapeHTML(pageTitle) + '</div></div><div class="top-actions"><form id="global-search" class="search-wrap"><span class="search-symbol">⌕</span><input id="global-query" aria-label="Search Kairo" placeholder="Search titles…" value="' + escapeHTML(query) + '"></form><button class="icon-button" data-action="go-settings" aria-label="Settings">⚙</button></div></header><div class="content">' + screen + '</div></main></div>' + renderPlayer();
+  const screen = page === "details" ? renderAniPmDetails() : renderAniPmResults();
+  app.innerHTML = '<main class="catalog-page"><header class="catalog-header"><div class="catalog-brand">kairo<span>.</span></div><div class="catalog-caption">ANIME LIBRARY</div></header><section class="catalog-content">' +
+    (page === "details" && selectedAniPmAnime ? screen : '<div class="catalog-intro"><h1>Anime, ready when you are.</h1><p>A quiet little space for your next watch.</p></div>' + screen) +
+    '</section></main>' + renderPlayer();
   mountPlayer();
 }
 
@@ -487,12 +478,21 @@ app.addEventListener("change", (event) => {
 
 async function loadPopularAnime(reset = false) {
   if (!isAnimeCatalogEnabled() || anipmLoading) return;
-  if (reset) { anipmResults = []; anipmBrowseOffset = 0; anipmBrowseHasMore = true; }
+  if (reset) {
+    anipmBrowseOffset = 0;
+    anipmBrowseHasMore = true;
+    try {
+      const cached = JSON.parse(localStorage.getItem("kairo.anime.catalog.v1") || "[]");
+      if (Array.isArray(cached) && cached.length) anipmResults = cached;
+      else anipmResults = [];
+    } catch { anipmResults = []; }
+  }
   if (!anipmBrowseHasMore && !reset) return;
   anipmLoading = true; anipmError = ""; render();
   try {
     const result = await kitsuAnimeCatalog.browse({ offset: anipmBrowseOffset });
     anipmResults = reset ? result.items : [...anipmResults, ...result.items];
+    try { localStorage.setItem("kairo.anime.catalog.v1", JSON.stringify(anipmResults)); } catch {}
     anipmBrowseOffset = result.nextOffset;
     anipmBrowseHasMore = result.hasMore;
     if (!anipmResults.length) anipmError = "The catalogue did not return any titles.";
