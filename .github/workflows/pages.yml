@@ -30,6 +30,10 @@ jobs:
           node-version: 22
       - name: Validate JavaScript
         run: |
+          node --check api/recent-anime.js
+          node --check 'api/series/[id].js'
+          node --check api/resolve.js
+          node --check api/media.js
           node --check src/app.js
           node --check src/kairo-live.js
           node --check src/core/registry.js
