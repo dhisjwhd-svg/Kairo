@@ -34,6 +34,24 @@ test("search returns safe, non-mature catalogue entries", async () => {
   assert.equal(requested.options.cache, "no-store");
 });
 
+test("browse loads popular anime pages with safe artwork and pagination", async () => {
+  let requested;
+  globalThis.fetch = async (url) => {
+    requested = String(url);
+    return jsonResponse({
+      data: [{ id: "popular-1", attributes: { canonicalTitle: "Popular", ageRating: "PG", posterImage: { small: "https://media.kitsu.io/popular.jpg" } } }],
+      links: { next: "https://kitsu.io/api/edge/anime?page[offset]=18" }
+    });
+  };
+  const result = await kitsuAnimeCatalog.browse({ offset: 18 });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].id, "popular-1");
+  assert.equal(result.nextOffset, 19);
+  assert.equal(result.hasMore, true);
+  assert.match(requested, /page%5Boffset%5D=18/);
+  assert.match(requested, /sort=-userCount/);
+});
+
 test("details exposes only HTTPS provider links", async () => {
   globalThis.fetch = async () => jsonResponse({
     data: { id: "anime-7", attributes: { canonicalTitle: "Seven", posterImage: {} } },
