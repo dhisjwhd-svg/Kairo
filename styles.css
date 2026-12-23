@@ -70,3 +70,31 @@ body{background:#fff;color:#202027}
 .episode-side{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .episode-row{gap:12px}.episode-meta{flex:1}.episode-side .button{white-space:nowrap}
 @media(max-width:560px){.episode-row{align-items:flex-start;flex-direction:column}.episode-side{width:100%}.episode-side .tag{margin-right:auto}}
+
+
+/* Stable Kairo live-shell */
+.kairo-app{min-height:100vh;background:#f8f7f5;color:#26232b;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:0 0 36px}
+.kairo-app .topbar{height:68px;padding:0 clamp(18px,5vw,72px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e9e5e1;background:rgba(255,255,255,.92)}
+.kairo-app .brand{font-size:28px;font-weight:800;letter-spacing:-1.8px;color:#26232b;text-decoration:none}.kairo-app .brand span{color:#a77b9d}
+.kairo-app .top-note,.kairo-app .eyebrow{font-size:10px;letter-spacing:2px;font-weight:750;color:#9a8298}
+.kairo-app .nav{display:flex;gap:8px;padding:12px clamp(18px,5vw,72px);border-bottom:1px solid #eee9e5;background:#fff;overflow:auto}
+.kairo-app .nav button,.kairo-app .text-action{border:0;background:transparent;color:#77717a;padding:10px 14px;border-radius:9px;font:inherit;white-space:nowrap;cursor:pointer}
+.kairo-app .nav button.active{background:#f0e9f0;color:#765a75;font-weight:700}
+.kairo-app main{max-width:1180px;margin:0 auto;padding:32px clamp(18px,4vw,48px)}
+.kairo-app .hero{padding:clamp(26px,6vw,58px);border-radius:22px;background:linear-gradient(125deg,#ede6ed,#f4efeb 62%,#e8e8ef);margin-bottom:34px}
+.kairo-app h1{font-size:clamp(32px,6vw,56px);line-height:1.05;letter-spacing:-2px;margin:12px 0}.kairo-app h2{font-size:24px;letter-spacing:-.7px;margin:8px 0}
+.kairo-app .hero p:not(.eyebrow),.kairo-app .muted{color:#77717a;line-height:1.65}
+.kairo-app form{display:flex;gap:10px;max-width:590px;margin-top:24px}.kairo-app input{flex:1;min-width:0;padding:14px 16px;border:1px solid #ded8dd;border-radius:11px;background:#fff;font:inherit}
+.kairo-app .action,.kairo-app .episode-list button{border:0;border-radius:10px;padding:12px 17px;background:#765a75;color:white;font:inherit;font-weight:650;cursor:pointer}
+.kairo-app .section-head{display:flex;align-items:center;justify-content:space-between;margin:30px 0 16px}
+.kairo-app .anime-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.kairo-app .anime-card{padding:0;border:0;text-align:left;background:white;border-radius:13px;overflow:hidden;box-shadow:0 4px 18px #28202b0b;cursor:pointer;color:inherit}
+.kairo-app .anime-card img,.kairo-app .poster-fallback{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#eee8ee}
+.kairo-app .poster-fallback{display:grid;place-items:center;font-size:38px;color:#8b6f8a}
+.kairo-app .anime-card-copy{display:grid;gap:6px;padding:12px}.kairo-app .anime-card-copy strong{font-size:14px;line-height:1.35}.kairo-app .anime-card-copy small{font-size:11px;color:#8b858d}
+.kairo-app .panel{background:white;border:1px solid #eee8ed;border-radius:18px;padding:clamp(20px,4vw,36px);margin:18px 0}
+.kairo-app .detail{display:grid;grid-template-columns:minmax(130px,220px) 1fr;gap:28px;align-items:start}.kairo-app .detail img{width:100%;border-radius:12px}
+.kairo-app .episode-list{display:grid;gap:9px}.kairo-app .episode-list article{display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;border:1px solid #eee8ed;padding:14px 16px;border-radius:12px}.kairo-app .episode-list article>div{display:grid;gap:5px}.kairo-app .episode-list small{color:#8b858d}.kairo-app .episode-list button{padding:9px 12px;margin-left:6px}
+.kairo-app .error{padding:12px 14px;background:#fff0ef;color:#a13d37;border-radius:10px}.kairo-app footer{max-width:1180px;margin:30px auto 0;padding:0 clamp(18px,4vw,48px);color:#8b858d;font-size:12px}.kairo-app footer span{margin-left:8px}
+.kairo-app .text-action{padding-left:0;color:#765a75;cursor:pointer}.kairo-app .player-backdrop{position:fixed;inset:0;z-index:20;background:#17131ddd;display:grid;place-items:center;padding:18px}.kairo-app .player{width:min(960px,100%);background:#201c24;color:#fff;border-radius:16px;padding:18px}.kairo-app .player iframe{width:100%;aspect-ratio:16/9;border:0;background:#09090b}.kairo-app .close{float:right;border:0;background:#ffffff20;color:white;border-radius:8px;padding:9px;cursor:pointer}
+@media(max-width:620px){.kairo-app main{padding-top:22px}.kairo-app .detail{grid-template-columns:105px 1fr;gap:16px}.kairo-app .anime-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kairo-app .episode-list article{align-items:flex-start;flex-wrap:wrap}.kairo-app form{flex-direction:column}.kairo-app form .action{width:100%}}
