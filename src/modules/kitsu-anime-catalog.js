@@ -159,3 +159,16 @@ export const kitsuAnimeCatalog = Object.freeze({
     };
   }
 });
+
+
+/** Validate a user-supplied authorized direct media URL for the native player. */
+export function resolveAnimeEpisodeStream(value) {
+  let url;
+  try { url = new URL(String(value || "").trim()); } catch { throw new Error("Enter a valid direct video URL."); }
+  if (url.protocol !== "https:") throw new Error("Playback URLs must use HTTPS.");
+  if (url.username || url.password) throw new Error("Embedded URL credentials are not supported.");
+  const path = url.pathname.toLowerCase();
+  const streamType = path.endsWith(".m3u8") ? "hls" : /\.(mp4|m4v)$/.test(path) ? "mp4" : /\.webm$/.test(path) ? "webm" : /\.(ogv|ogg)$/.test(path) ? "ogg" : "";
+  if (!streamType) throw new Error("Use a direct .mp4, .m4v, .webm, .ogv or .m3u8 URL.");
+  return { url: url.href, streamType, subtitles: [], mediaNote: "User-supplied direct media. Playback depends on provider access and browser codec support." };
+}
