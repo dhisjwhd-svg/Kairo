@@ -1,49 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { kitsuAnimeCatalog, resolveAnimeEpisodeStream } from "../src/modules/kitsu-anime-catalog.js";
-
 const originalFetch = globalThis.fetch;
-const response = (data, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => ({ data }) });
+const response = (data, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => data });
 test.afterEach(() => { globalThis.fetch = originalFetch; });
 
-test("search uses AniPM live catalogue and normalises title cards", async () => {
-  let url;
-  globalThis.fetch = async (input) => { url = String(input); return response([{ anilistId: 123, title: "Orbit", poster: "https://ani.pm/poster.jpg", adult: false }]); };
-  const items = await kitsuAnimeCatalog.search("orbit");
-  assert.match(url, /^https:\/\/ani\.pm\/api\/partner\/v1\/titles\?/);
-  assert.equal(items[0].id, "123");
-  assert.equal(items[0].attributes.canonicalTitle, "Orbit");
-  assert.equal(items[0].attributes.posterImage.medium, "https://ani.pm/poster.jpg");
+test("browse reads recent AnikotoTV titles and caches pages", async () => {
+  let calls = 0;
+  globalThis.fetch = async (input) => { calls++; assert.match(String(input), /^https:\/\/anikotoapi\.site\/recent-anime\?/); return response({ ok: true, anime: [{ id: 12, title: "Orbit", poster: "https://cdn.example/orbit.jpg" }], pagination: { has_next: false } }); };
+  const result = await kitsuAnimeCatalog.browse();
+  assert.equal(result.items[0].id, "12");
+  assert.equal(result.items[0].attributes.canonicalTitle, "Orbit");
+  await kitsuAnimeCatalog.browse();
+  assert.equal(calls, 1);
 });
-
-test("adult and malformed titles are filtered", async () => {
-  globalThis.fetch = async () => response([{ anilistId: 1, title: "Safe" }, { anilistId: 2, title: "Adult", adult: true }, { title: "No id" }]);
-  const items = await kitsuAnimeCatalog.search("safe");
-  assert.deepEqual(items.map((x) => x.id), ["1"]);
+test("search filters recent Anikoto titles locally", async () => {
+  globalThis.fetch = async () => response({ ok: true, anime: [{ id: 2, title: "Space Orbit" }, { id: 3, title: "Other Show" }] });
+  const results = await kitsuAnimeCatalog.search("orbit");
+  assert.equal(results.length, 1);
+  assert.equal(results[0].id, "2");
 });
-
-test("series details and episodes expose validated Sub and Dub embeds", async () => {
-  globalThis.fetch = async () => response({
-    anilistId: 123, title: "Orbit", poster: "https://ani.pm/poster.jpg",
-    episodeList: [{ number: 1, title: "First", available: { sub: true, dub: true }, embed: {
-      sub: "https://ani.pm/embed/ani/123/1/sub", dub: "https://ani.pm/embed/ani/123/1/dub",
-      bad: "https://evil.example/embed/ani/123/1/sub"
-    }}]
-  });
-  const details = await kitsuAnimeCatalog.details("123");
-  const episodes = await kitsuAnimeCatalog.episodes("123");
+test("series maps Anikoto episode embed URLs to Sub and Dub", async () => {
+  globalThis.fetch = async () => response({ ok: true, anime: { id: 12, title: "Orbit" }, episodes: [
+    { number: 1, title: "First", episode_embed_id: "136197", embed_url: { sub: "https://megaplay.buzz/stream/s-2/136197/sub", dub: "https://megaplay.buzz/stream/s-2/136197/dub" } },
+    { number: 2, title: "Second", episode_embed_id: "136198", embed_url: { sub: "https://evil.example/stream/s-2/136198/sub" } }
+  ] });
+  const details = await kitsuAnimeCatalog.details("12");
+  const episodes = await kitsuAnimeCatalog.episodes("12");
   assert.equal(details.anime.attributes.canonicalTitle, "Orbit");
-  assert.equal(episodes.items[0].attributes.embed.sub, "https://ani.pm/embed/ani/123/1/sub");
-  assert.equal(episodes.items[0].attributes.embed.dub, "https://ani.pm/embed/ani/123/1/dub");
+  assert.equal(episodes.items[0].attributes.embed.sub, "https://megaplay.buzz/stream/s-2/136197/sub");
+  assert.equal(episodes.items[0].attributes.available.dub, true);
+  assert.equal(episodes.items[1].attributes.available.sub, false);
 });
-
-test("player resolver only accepts official AniPM embed URLs", () => {
-  assert.equal(resolveAnimeEpisodeStream("https://ani.pm/embed/ani/123/1/sub").streamType, "embed");
-  assert.throws(() => resolveAnimeEpisodeStream("https://evil.example/video.mp4"), /official AniPM/i);
-  assert.throws(() => resolveAnimeEpisodeStream("http://ani.pm/embed/ani/123/1/sub"), /official AniPM/i);
+test("player resolver only accepts official MegaPlay embeds", () => {
+  assert.equal(resolveAnimeEpisodeStream("https://megaplay.buzz/stream/s-2/136197/sub").streamType, "embed");
+  assert.throws(() => resolveAnimeEpisodeStream("https://evil.example/stream/s-2/1/sub"), /official MegaPlay/i);
+  assert.throws(() => resolveAnimeEpisodeStream("http://megaplay.buzz/stream/s-2/1/sub"), /official MegaPlay/i);
 });
-
-test("API errors surface a readable message", async () => {
-  globalThis.fetch = async () => response({ code: "unavailable", message: "Try again" }, 503);
-  await assert.rejects(() => kitsuAnimeCatalog.search("orbit"), /503/);
+test("Anikoto API rate limit is explained clearly", async () => {
+  globalThis.fetch = async () => response({ ok: false }, 429);
+  await assert.rejects(() => kitsuAnimeCatalog.browse(), /rate-limiting/i);
 });
