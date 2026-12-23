@@ -447,7 +447,7 @@ app.addEventListener("click", async (event) => {
       const stream = resolveAnimeEpisodeStream(getAnimeStream(selectedAniPmAnime.id, episode.id));
       const a = episode.attributes || {};
       const title = selectedAniPmAnime.attributes?.canonicalTitle || "Anime";
-      currentPlayback = { title: title + " · Episode " + (a.number ?? a.relativeNumber ?? ""), subtitle: a.canonicalTitle || a.titles?.en || "Episode", mediaNote: stream.mediaNote, url: stream.url, subtitles: [], local: true };
+      currentPlayback = { title: title + " · Episode " + (a.number ?? a.relativeNumber ?? ""), subtitle: a.canonicalTitle || a.titles?.en || "Episode", mediaNote: stream.mediaNote, url: stream.url, subtitles: [], local: false, sourceId: "kairo-anime-direct", seriesId: selectedAniPmAnime.id, episodeId: episode.id, edition: "Original" };
       render();
     } catch (error) { notify(error.message); }
   }
