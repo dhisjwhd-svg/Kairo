@@ -1,0 +1,14 @@
+{
+  "id": "kairo-kitsu-anime",
+  "name": "Kitsu Anime Catalogue",
+  "version": "1.0.0",
+  "runtime": "kairo-catalog-v1",
+  "kind": "built-in",
+  "contentTypes": ["anime"],
+  "capabilities": ["search", "details", "episodes", "external-links"],
+  "allowedOrigins": [
+    "https://kitsu.io",
+    "https://media.kitsu.io"
+  ],
+  "description": "Browse anime metadata, episode listings and official provider links. Catalogue-only; no in-player stream resolver."
+}
