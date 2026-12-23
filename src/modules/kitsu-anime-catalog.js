@@ -111,6 +111,17 @@ async function request(path, { signal } = {}) {
 export const kitsuAnimeCatalog = Object.freeze({
   manifest: kitsuAnimeCatalogManifest,
 
+  async browse({ offset = 0, signal } = {}) {
+    const start = Math.max(0, Math.floor(Number(offset) || 0));
+    const params = new URLSearchParams();
+    params.set("page[limit]", "18");
+    params.set("page[offset]", String(start));
+    params.set("sort", "-userCount");
+    const result = await request("/anime?" + params.toString(), { signal });
+    const items = (Array.isArray(result.data) ? result.data : []).map(normaliseAnime).filter(Boolean);
+    return { items, nextOffset: start + (Array.isArray(result.data) ? result.data.length : 0), hasMore: Boolean(result.links?.next) };
+  },
+
   async search(term, { signal } = {}) {
     const query = String(term ?? "").trim().slice(0, MAX_QUERY_LENGTH);
     if (!query) return [];
