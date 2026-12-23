@@ -17,6 +17,14 @@
       <span>Opening Kairo…</span>
     </div>
   </div>
-  <script type="module" src="./src/app.js"></script>
+  <script type="module">
+    const app = document.querySelector("#app");
+    try {
+      await import("./src/app.js?v=20261223-1");
+    } catch (error) {
+      console.error("Kairo failed to start:", error);
+      app.innerHTML = '<main class="boot-screen" role="alert"><span class="boot-mark">k.</span><strong>Kairo could not finish opening.</strong><p>Refresh the page to try again. If this keeps happening, the app startup error has been logged.</p><button class="button" type="button" onclick="location.reload()">Refresh Kairo</button></main>';
+    }
+  </script>
 </body>
 </html>
