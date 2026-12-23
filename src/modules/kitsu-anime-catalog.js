@@ -43,11 +43,10 @@ export const kitsuAnimeCatalogManifest = Object.freeze({
 export const kitsuAnimeCatalog = Object.freeze({
   manifest: kitsuAnimeCatalogManifest,
   async browse({ offset = 0, signal } = {}) {
-    const page = Math.floor(Math.max(0, offset) / 50) + 1;
-    const data = await get("/top?range=all&limit=50&page=" + page, signal);
+    const data = await get("/top?range=all&limit=50", signal);
     const rows = Array.isArray(data) ? data : data.items || [];
     const items = rows.map(title).filter(Boolean);
-    return { items, nextOffset: offset + items.length, hasMore: rows.length === 50 };
+    return { items, nextOffset: items.length, hasMore: false };
   },
   async search(term, { signal } = {}) {
     const q = String(term || "").trim().slice(0, 120);
