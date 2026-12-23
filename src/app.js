@@ -155,7 +155,7 @@ function saveAnimeStream(animeId, episodeId, url) {
     return '<a class="button small outline" href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(a.siteName || a.name || "Official streaming service") + ' ↗</a>';
   }).join("");
   const poster = attrs.posterImage?.large || attrs.posterImage?.medium || "";
-  const safePoster = /^https:\/\/media\.kitsu\.io\//i.test(poster) ? poster : "";
+  const safePoster = /^https:\/\/ani\.pm\//i.test(poster) ? poster : "";
   return '<section class="section anipm-section"><div class="section-head"><button class="text-button" data-action="back-anipm">← Back to results</button><span class="tag">AniPM · LIVE PLAYER</span></div>' +
     '<div class="anipm-detail">' + (safePoster ? '<img src="' + escapeHTML(safePoster) + '" alt="" loading="lazy">' : '') +
     '<div><div class="eyebrow">AniPM catalogue · integrated playback</div><h2>' + escapeHTML(title) + '</h2><p>' + escapeHTML(attrs.synopsis || attrs.description || "No synopsis is available.") + '</p><div class="source-status">' + escapeHTML(attrs.ageRating || "Unrated") + ' · ' + escapeHTML(attrs.subtype || "Anime") + ' · ' + escapeHTML(attrs.episodeCount || "Unknown") + ' episodes</div></div></div>' +
@@ -436,14 +436,7 @@ app.addEventListener("click", async (event) => {
     }
   }
 
-  if (action === "set-anime-stream") {
-    const episode = anipmEpisodes.find((item) => item.id === button.dataset.episodeId);
-    if (!episode || !selectedAniPmAnime) return;
-    const value = prompt("Paste a direct HTTPS MP4, WebM or HLS (.m3u8) URL you are authorized to watch:", getAnimeStream(selectedAniPmAnime.id, episode.id));
-    if (value === null) return;
-    try { const stream = resolveAnimeEpisodeStream(value); saveAnimeStream(selectedAniPmAnime.id, episode.id, stream.url); render(); notify("Episode source saved on this device."); }
-    catch (error) { notify(error.message); }
-  }
+
   if (action === "play-anime-episode") {
     const episode = anipmEpisodes.find((item) => item.id === button.dataset.episodeId);
     if (!episode || !selectedAniPmAnime) return;
