@@ -112,7 +112,7 @@ function renderAniPmResults() {
       (safeImage ? '<img src="' + escapeHTML(safeImage) + '" alt="" loading="lazy">' : '<span class="anime-placeholder">K.</span>') +
       '<span class="anime-result-copy"><strong>' + escapeHTML(title) + '</strong><small>' + escapeHTML(item.attributes?.subtype || "Anime") + ' · ' + escapeHTML(item.attributes?.startDate?.slice(0, 4) || "Year unknown") + ' · ' + escapeHTML(rating) + '</small><small>' + escapeHTML(item.attributes?.episodeCount ? item.attributes.episodeCount + " episodes" : "Episode count unavailable") + '</small></span><span class="anime-result-arrow">↗</span></button>';
   }).join("");
-  return '<section class="section anipm-section"><div class="section-head"><div><h2>AniPM · Anime catalogue</h2><p>Module identity #84 · catalogue bridge enabled</p></div><span class="tag">Enabled</span></div>' +
+  return '<section class="section anipm-section"><div class="section-head"><div><h2>Kitsu Anime Catalogue</h2><p>Kairo catalogue module · metadata only</p></div><span class="tag">Enabled</span></div>' +
     (anipmLoading ? '<div class="notice">Searching the anime catalogue…</div>' : '') +
     (anipmError ? '<div class="notice error">' + escapeHTML(anipmError) + '</div>' : '') +
     (cards ? '<div class="anime-results">' + cards + '</div>' : (!anipmLoading && query ? '<div class="notice">No matching titles found. Try another search.</div>' : '<div class="notice">Search above to find anime titles and open their episode lists.</div>')) +
@@ -136,9 +136,9 @@ function renderAniPmDetails() {
   }).join("");
   const poster = attrs.posterImage?.large || attrs.posterImage?.medium || "";
   const safePoster = /^https:\/\/media\.kitsu\.io\//i.test(poster) ? poster : "";
-  return '<section class="section anipm-section"><div class="section-head"><button class="text-button" data-action="back-anipm">← Back to results</button><span class="tag">AniPM #84</span></div>' +
+  return '<section class="section anipm-section"><div class="section-head"><button class="text-button" data-action="back-anipm">← Back to results</button><span class="tag">Kitsu Catalogue</span></div>' +
     '<div class="anipm-detail">' + (safePoster ? '<img src="' + escapeHTML(safePoster) + '" alt="" loading="lazy">' : '') +
-    '<div><div class="eyebrow">Synthetiq catalogue · Kitsu metadata</div><h2>' + escapeHTML(title) + '</h2><p>' + escapeHTML(attrs.synopsis || attrs.description || "No synopsis is available.") + '</p><div class="source-status">' + escapeHTML(attrs.ageRating || "Unrated") + ' · ' + escapeHTML(attrs.subtype || "Anime") + ' · ' + escapeHTML(attrs.episodeCount || "Unknown") + ' episodes</div></div></div>' +
+    '<div><div class="eyebrow">Kitsu catalogue · public metadata</div><h2>' + escapeHTML(title) + '</h2><p>' + escapeHTML(attrs.synopsis || attrs.description || "No synopsis is available.") + '</p><div class="source-status">' + escapeHTML(attrs.ageRating || "Unrated") + ' · ' + escapeHTML(attrs.subtype || "Anime") + ' · ' + escapeHTML(attrs.episodeCount || "Unknown") + ' episodes</div></div></div>' +
     '<div class="section-head" style="margin-top:22px"><div><h2>Episodes</h2><p>Episode names and release information from Kitsu.</p></div></div>' +
     (anipmError ? '<div class="notice error">' + escapeHTML(anipmError) + '</div>' : '') +
     (anipmEpisodesLoading ? '<div class="notice">Loading episodes…</div>' : '') +
