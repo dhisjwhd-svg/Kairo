@@ -98,3 +98,15 @@ body{background:#fff;color:#202027}
 .kairo-app .error{padding:12px 14px;background:#fff0ef;color:#a13d37;border-radius:10px}.kairo-app footer{max-width:1180px;margin:30px auto 0;padding:0 clamp(18px,4vw,48px);color:#8b858d;font-size:12px}.kairo-app footer span{margin-left:8px}
 .kairo-app .text-action{padding-left:0;color:#765a75;cursor:pointer}.kairo-app .player-backdrop{position:fixed;inset:0;z-index:20;background:#17131ddd;display:grid;place-items:center;padding:18px}.kairo-app .player{width:min(960px,100%);background:#201c24;color:#fff;border-radius:16px;padding:18px}.kairo-app .player iframe{width:100%;aspect-ratio:16/9;border:0;background:#09090b}.kairo-app .close{float:right;border:0;background:#ffffff20;color:white;border-radius:8px;padding:9px;cursor:pointer}
 @media(max-width:620px){.kairo-app main{padding-top:22px}.kairo-app .detail{grid-template-columns:105px 1fr;gap:16px}.kairo-app .anime-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kairo-app .episode-list article{align-items:flex-start;flex-wrap:wrap}.kairo-app form{flex-direction:column}.kairo-app form .action{width:100%}}
+
+
+/* AnikotoTV.net source view */
+.kairo-app .source-intro{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:clamp(22px,4vw,38px);border-radius:20px;background:linear-gradient(120deg,#eee7ef,#f4efeb);margin-bottom:22px}
+.kairo-app .source-intro h1{font-size:clamp(28px,5vw,44px);margin:8px 0}
+.kairo-app .source-frame-wrap{background:#fff;border:1px solid #e9e3e9;border-radius:16px;overflow:hidden}
+.kairo-app .frame-heading{display:flex;justify-content:space-between;gap:12px;padding:13px 17px;border-bottom:1px solid #eee8ed;font-size:13px}
+.kairo-app .frame-heading span{color:#8b858d}
+.kairo-app .source-frame{display:block;width:100%;height:min(82vh,1000px);min-height:620px;border:0;background:#fff}
+.kairo-app .frame-fallback{padding:12px 17px;margin:0;color:#77717a;font-size:12px;border-top:1px solid #eee8ed}
+.kairo-app .frame-fallback a{color:#765a75;font-weight:700}
+@media(max-width:620px){.kairo-app .source-intro{align-items:flex-start;flex-direction:column}.kairo-app .source-frame{height:78vh;min-height:520px}.kairo-app .frame-heading{font-size:11px}}
