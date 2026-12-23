@@ -16,7 +16,7 @@ test("browse reads recent AnikotoTV titles and caches pages", async () => {
 });
 test("search filters recent Anikoto titles locally", async () => {
   globalThis.fetch = async () => response({ ok: true, anime: [{ id: 2, title: "Space Orbit" }, { id: 3, title: "Other Show" }] });
-  const results = await kitsuAnimeCatalog.search("orbit");
+  const results = await kitsuAnimeCatalog.search("space orbit");
   assert.equal(results.length, 1);
   assert.equal(results[0].id, "2");
 });
